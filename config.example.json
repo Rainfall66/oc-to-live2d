@@ -1,0 +1,7 @@
+{
+  "$comment": "Copy this file to config.json (do not commit config.json) or set equivalent environment variables.",
+  "live2dPipelineDir": "/path/to/live2d-from-image",
+  "psd2liveDir": "/path/to/PSD2Live",
+  "psd2liveVersion": "3.14.0",
+  "comfyuiDir": "/path/to/ComfyUI"
+}

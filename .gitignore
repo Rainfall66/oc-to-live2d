@@ -1,0 +1,7 @@
+config.json
+work/
+*.psd
+*.moc3
+*.psd2live
+.DS_Store
+Thumbs.db

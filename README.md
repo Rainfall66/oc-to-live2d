@@ -1,0 +1,96 @@
+# OC to Live2D — Portable Agent Skill
+
+A model-agnostic, cross-agent **Agent Skill** that turns a single character illustration (OC) or layered PSD into a **Live2D Cubism 5 model (`.moc3`)**, **VTube Studio package**, **interactive 2.5D live wallpaper**, or **AITuber avatar** — runnable 100% locally with zero Live2D Cubism Editor requirement.
+
+Compatible with **Antigravity**, **Claude Code**, **Codex**, **Cursor**, **Copilot CLI**, and any agent supporting the open Agent Skills (`SKILL.md`) format.
+
+## Pipeline Overview
+
+```mermaid
+flowchart LR
+  subgraph S1["1. Artwork (Optional)"]
+    A["OC Concept / Existing Art"] --> B["ComfyUI T2I (Anima / MOSS / SDXL)"]
+    B --> C["Front Transparent PNG"]
+  end
+
+  subgraph S2["2. AI Split & Inpaint"]
+    C --> D["ComfyUI-See-through (NF4 / BF16)"]
+    D --> E["24-Layer PSD + Depth PSD"]
+    C -. "Targeted repair" .-> F["Nano Banana 3 / GPT Image / Local Inpaint"]
+    F -.-> G
+  end
+
+  subgraph S3["3. Native-Pixel Recovery"]
+    E --> G["live2d-from-image (recover-single / register)"]
+    C --> G
+    G --> H["Full-Res Parts + layout.json"]
+  end
+
+  subgraph S4["4. Headless Auto-Rig"]
+    H --> I["PSD2Live Headless MCP + validate-moc3"]
+    I --> J[".moc3 + VTS + WebGL + MP4 + .psd2live"]
+  end
+
+  subgraph S5["5. Delivery Targets"]
+    J --> O1["VTube Studio (Live Tracking)"]
+    J --> O2["AITuber OnAir (AI VTuber)"]
+    J --> O3["Wallpaper Engine / Lively (Live Wallpaper)"]
+    E --> O3
+    H -. "Pack adapter" .-> O4["Zero-SDK WebGL2 Desktop Pet"]
+  end
+```
+
+## Quick Install
+
+### Install into Your Agent
+Copy this folder into your agent's skills directory:
+- **Antigravity (Global)**: `~/.gemini/config/skills/oc-to-live2d/` (or workspace `.agents/skills/oc-to-live2d/`)
+- **Claude Code**: `~/.claude/skills/oc-to-live2d/` (or workspace `.claude/skills/oc-to-live2d/`)
+- **Codex / Cursor / Generic**: `<workspace>/.agents/skills/oc-to-live2d/`
+
+Or install directly via the skills CLI:
+```bash
+pnpm dlx skills add Rainfall66/oc-to-live2d --skill oc-to-live2d
+```
+
+### Configure Local Toolchain Paths
+Copy `config.example.json` to `config.json` (git-ignored) **or** set environment variables:
+
+```bash
+export LIVE2D_PIPELINE_DIR="/path/to/live2d-from-image"
+export PSD2LIVE_DIR="/path/to/PSD2Live"
+export PSD2LIVE_VERSION="3.14.0"
+export COMFYUI_DIR="/path/to/ComfyUI"   # optional, for local See-through
+```
+
+Verify your setup:
+```bash
+node scripts/check_env.mjs
+```
+
+## Example Usage (Human or Agent)
+
+1. **Check environment**:
+   ```bash
+   node scripts/check_env.mjs --json
+   ```
+2. **Split a single illustration locally in ComfyUI**:
+   - Load `workflows/seethrough_nf4_12g.json` (recommended for 8–12 GB CUDA GPUs) or `workflows/seethrough_bf16_offload.json` (full precision).
+   - Run on a transparent front-facing PNG and click **Download PSD**.
+3. **Recover native resolution, auto-rig, and export `.moc3` + VTube Studio + WebGL**:
+   ```bash
+   node scripts/build_oc.mjs \
+     --image "./my_oc_rgba.png" \
+     --psd "./seethrough_oc.psd" \
+     --name "my_oc" \
+     --out "./work/my_oc_v1"
+   ```
+
+## Upstream Ecosystem Credits
+
+This skill orchestrates the following open-source projects (install them separately according to their own licenses):
+- [shitagaki-lab/see-through](https://github.com/shitagaki-lab/see-through) & [jtydhr88/ComfyUI-See-through](https://github.com/jtydhr88/ComfyUI-See-through)
+- [shino369/live2d-from-image](https://github.com/shino369/live2d-from-image)
+- [tsunehimatoi/psd2live](https://github.com/tsunehimatoi/psd2live)
+- [shinshin86/aituber-onair](https://github.com/shinshin86/aituber-onair)
+- [Misakago/langcore-live2d-studio](https://github.com/Misakago/langcore-live2d-studio)
