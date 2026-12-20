@@ -4,9 +4,11 @@
 
 # OC to Live2D — Portable Agent Skill
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](./LICENSE)
+
 A model-agnostic, cross-agent **Agent Skill** that turns a single character illustration (OC) or layered PSD into a **Live2D Cubism 5 model (`.moc3`)**, **VTube Studio package**, **interactive 2.5D live wallpaper**, or **AITuber avatar** — runnable 100% locally with zero Live2D Cubism Editor requirement.
 
-Compatible with **Antigravity**, **Claude Code**, **Codex**, **Cursor**, **Copilot CLI**, and any agent supporting the open Agent Skills (`SKILL.md`) format.
+Compatible with **Antigravity**, **Codex**, **Cursor**, **Copilot CLI**, and other non-Anthropic agents supporting the open Agent Skills (`SKILL.md`) format.
 
 ## Pipeline Overview
 
@@ -49,8 +51,7 @@ flowchart LR
 ### Install into Your Agent
 Copy this folder into your agent's skills directory:
 - **Antigravity (Global)**: `~/.gemini/config/skills/oc-to-live2d/` (or workspace `.agents/skills/oc-to-live2d/`)
-- **Claude Code**: `~/.claude/skills/oc-to-live2d/` (or workspace `.claude/skills/oc-to-live2d/`)
-- **Codex / Cursor / Generic**: `<workspace>/.agents/skills/oc-to-live2d/`
+- **Codex / Cursor / Generic**: `<workspace>/.agents/skills/oc-to-live2d/` (or `~/.codex/skills/oc-to-live2d/`)
 
 Or install directly via the skills CLI:
 ```bash
@@ -98,3 +99,7 @@ This skill orchestrates the following open-source projects (install them separat
 - [tsunehimatoi/psd2live](https://github.com/tsunehimatoi/psd2live)
 - [shinshin86/aituber-onair](https://github.com/shinshin86/aituber-onair)
 - [Misakago/langcore-live2d-studio](https://github.com/Misakago/langcore-live2d-studio)
+
+## License
+
+Licensed under **[MITNC-1.0 (`LicenseRef-MITNC-1.0`)](./LICENSE)** — permissive MIT-style terms for everyone except Anthropic, PBC and its affiliates/models. See [`LICENSE`](./LICENSE) for full terms.

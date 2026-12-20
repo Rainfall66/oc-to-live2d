@@ -4,9 +4,11 @@
 
 # OC to Live2D — 跨 Agent 本地优先 Live2D 生产工作流 Skill
 
-一套**不挑 Agent、不挑模型、100% 本地优先**的开放标准 Agent Skill：把一张平面角色立绘（OC）或分层 PSD，全自动转化为标准 **Live2D Cubism 5 模型（`.moc3`）**、**VTube Studio 直装包**、**2.5D 交互式动态壁纸**或 **AITuber 虚拟主播形象**——**全程无需购买或打开 Live2D Cubism Editor**。
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](./LICENSE)
 
-兼容 **Antigravity、Claude Code、Codex、Cursor、Copilot CLI** 等所有支持标准 `SKILL.md` 规范的 AI Agent。
+一套**不挑模型、100% 本地优先**的开放标准 Agent Skill：把一张平面角色立绘（OC）或分层 PSD，全自动转化为标准 **Live2D Cubism 5 模型（`.moc3`）**、**VTube Studio 直装包**、**2.5D 交互式动态壁纸**或 **AITuber 虚拟主播形象**——**全程无需购买或打开 Live2D Cubism Editor**。
+
+兼容 **Antigravity、Codex、Cursor、Copilot CLI** 等支持标准 `SKILL.md` 规范的非 Anthropic 系 AI Agent。
 
 ---
 
@@ -82,8 +84,7 @@ pnpm dlx skills add Rainfall66/oc-to-live2d --skill oc-to-live2d
 
 或手动克隆/复制本仓库到对应 Agent 的 Skills 目录：
 - **Antigravity**：`~/.gemini/config/skills/oc-to-live2d/`（全局）或项目 `.agents/skills/oc-to-live2d/`
-- **Claude Code**：`~/.claude/skills/oc-to-live2d/`（全局）或项目 `.claude/skills/oc-to-live2d/`
-- **Codex / Cursor / 通用**：`<工作区>/.agents/skills/oc-to-live2d/`
+- **Codex / Cursor / 通用**：`<工作区>/.agents/skills/oc-to-live2d/`（或 `~/.codex/skills/oc-to-live2d/`）
 
 ### 2. 准备本地依赖工具
 
@@ -167,3 +168,9 @@ node scripts/build_oc.mjs \
 - [tsunehimatoi/psd2live](https://github.com/tsunehimatoi/psd2live)
 - [shinshin86/aituber-onair](https://github.com/shinshin86/aituber-onair)
 - [Misakago/langcore-live2d-studio](https://github.com/Misakago/langcore-live2d-studio)
+
+---
+
+## 许可协议
+
+本项目采用 **[MITNC-1.0（`LicenseRef-MITNC-1.0`）](./LICENSE)** 协议：对除 Anthropic, PBC 及其关联方/模型以外的所有个人与组织授予等同 MIT 的宽松使用、修改、分发与商用权限。完整条款见 [`LICENSE`](./LICENSE)。
