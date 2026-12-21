@@ -40,7 +40,10 @@ If required tools are missing, report the exact gaps from `check_env.mjs` and as
 ### Stage 1: Master Character Artwork (Skip if User Already Has Clean Art)
 - Target input: a clean, symmetrical, front-facing A-pose or relaxed standing illustration with **transparent background (RGBA PNG)** and crisp lineart.
 - Optional local generation: any anime T2I / layout model in ComfyUI (e.g., Anima, MOSS-Image, SDXL, FLUX).
-- If the artwork includes a scenic background (e.g., for a live wallpaper), separate the foreground character first and optionally inpaint the background hole separately.
+- **16:9 Live Wallpaper Rule (Critical)**: Never feed a full 1920×1080 scenic illustration directly into See-through (it pads to square and loses character resolution, while background details corrupt semantic masks). Always run **subject-background separation first**:
+  1. Cut out the character cleanly with ComfyUI's native **BiRefNet** (`LoadBackgroundRemovalModel` + `RemoveBackground`) and crop to the character's tight bounding box (+24px padding), saving coordinates in `crop_meta.json`.
+  2. Inpaint the empty 16:9 background plate cleanly (semantic editing via Nano Banana 3 gives seamless railings/horizons in 1 call; local ComfyUI Inpaint works fully offline).
+  3. Run See-through on the tight character crop, rig via PSD2Live, and re-mount `export_web/` back at the exact `crop_meta.json` percentage coordinates over the clean background.
 
 ### Stage 2: Layer Decomposition & Occluded-Area Inpainting
 Choose the route that fits the user's hardware, privacy preference, and artwork complexity. Read [references/layer_decomposition.md](./references/layer_decomposition.md) for full details.
@@ -57,8 +60,9 @@ Choose the route that fits the user's hardware, privacy preference, and artwork 
    - When only 1–2 occluded layers have artifacts after See-through, repair those layers individually using local ComfyUI Inpainting (mask-only) or **GPT Image** (`background="transparent"`, `input_fidelity="high"`, explicit mask). Never use GPT Image to split 20+ layers in a single prompt.
 
 ### Stage 3: Native-Pixel Re-Projection & Registration
-AI layer splitters typically operate at 1024–1280px and can introduce subtle lineart blur or pixel drift. Always recover native resolution before rigging:
-- From a **See-through `.psd` + original high-res PNG**: run `recover-single` (maps 1280px layers back to full native resolution, re-projects sharp original pixels onto visible areas, keeps AI inpainting only in occluded areas, and recovers clipped headwear/footwear).
+AI layer splitters typically operate at 1024–1280px and can introduce subtle lineart blur, outline bleed, or pixel drift. Always recover native resolution before rigging:
+- From a **See-through `.psd` + original high-res PNG**: run `recover-single` via `build_oc.mjs`.
+- From **See-through exported PNG layers + `layers.json`** (recommended for clean edge control & live wallpapers): run `python scripts/prepare_seethrough_parts.py --image <char_rgba.png> --layers-dir <seethrough_dir> --out <parts_dir> --name <oc_name> --merge-smile-nose --soften-forehead-shadow`. This enforces canonical back-to-front z-order (fixing V3 eyebrow/ear inversions), dilates upper occlusion masks by 6px so foreground body/face outlines never bleed into back hair or bangs, softens baked forehead shadows, and optionally bakes thin closed smiles & dot noses onto `face` so auto-riggers do not hide or over-shift them.
 - From **registered PNG layers (`parts.json`)**: run `rig register` and inspect `composite.png` and `overlap.png` (check IoU and RGB MAE; ensure no duplicated curls/accessories appear on two layers).
 
 ### Stage 4: Headless Auto-Rigging, Compilation & Validation

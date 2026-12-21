@@ -1,0 +1,37 @@
+{
+  "title": "Twilight Rooftop Live2D Wallpaper (1920x1080)",
+  "description": "1920x1080 interactive 2.5D Live2D wallpaper generated with local ComfyUI BiRefNet + See-through NF4 + live2d-from-image + PSD2Live.",
+  "file": "index.html",
+  "preview": "preview.jpg",
+  "type": "web",
+  "general": {
+    "properties": {
+      "particle_mode": {
+        "order": 1,
+        "text": "Particle Effect",
+        "type": "combo",
+        "value": "stardust",
+        "options": [
+          { "label": "Twilight Stardust", "value": "stardust" },
+          { "label": "Sakura Petals", "value": "sakura" },
+          { "label": "Off", "value": "none" }
+        ]
+      },
+      "parallax_strength": {
+        "order": 2,
+        "text": "2.5D Parallax Strength",
+        "type": "slider",
+        "value": 100,
+        "min": 0,
+        "max": 200,
+        "editable": true
+      },
+      "show_hud": {
+        "order": 3,
+        "text": "Show Control HUD",
+        "type": "bool",
+        "value": false
+      }
+    }
+  }
+}

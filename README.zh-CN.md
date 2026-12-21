@@ -5,10 +5,31 @@
 # OC to Live2D — 跨 Agent 本地优先 Live2D 生产工作流 Skill
 
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](./LICENSE)
+[![在线交互演示](https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E6%BC%94%E7%A4%BA-GitHub%20Pages-6366f1?logo=githubpages&logoColor=white)](https://rainfall66.github.io/oc-to-live2d/)
 
 一套**不挑模型、100% 本地优先**的开放标准 Agent Skill：把一张平面角色立绘（OC）或分层 PSD，全自动转化为标准 **Live2D Cubism 5 模型（`.moc3`）**、**VTube Studio 直装包**、**2.5D 交互式动态壁纸**或 **AITuber 虚拟主播形象**——**全程无需购买或打开 Live2D Cubism Editor**。
 
 兼容 **Antigravity、Codex、Cursor、Copilot CLI** 等支持标准 `SKILL.md` 规范的非 Anthropic 系 AI Agent。
+
+---
+
+## 在线交互式实测展示（GitHub Pages）
+
+👉 **[点击直接在线试玩：1920×1080 Live2D 交互式动态壁纸 Demo](https://rainfall66.github.io/oc-to-live2d/)**
+
+[![1920×1080 Live2D 交互式动态壁纸实拍截图](./docs/assets/demo_live.jpg)](https://rainfall66.github.io/oc-to-live2d/)
+
+本演示完全由**单张 1920×1080 平面 RGB 插画**通过本 Skill 跑通生成（零 Live2D Cubism Editor 手工绑定），打开网页即可直接交互体验：
+- **眼头解耦追踪 + 果冻眼**：鼠标移动时眼神率先满幅灵动跟随，头部慢半拍优雅微跟，避免自动绑定大侧脸割裂；
+- **多束 S 形行波海风飘发**：发根锁死、发尾随阵风与裙摆呈 S 形波浪飘扬，**快速划过鼠标可以拂起长发**；
+- **2.5D 景深视差 & 双粒子特效**：右下角可实时切换「黄昏星尘 / 樱花飘落」、调节海风强弱/转头幅度/表情与动作，按 **`H`** 键一键隐藏控制栏；
+- **直接导入 Wallpaper Engine**：`docs/` 目录下已内置标准 `project.json`（网页壁纸格式），拖进 Wallpaper Engine 或 Lively Wallpaper 即可设为桌面动态壁纸。
+
+### 单图到成品 4 步实测拆解对比
+
+![单图到交互式 Live2D 动态壁纸 4 步实测拆解](./docs/assets/pipeline_breakdown.jpg)
+
+1. **单张 1920×1080 平面原图**（无分层 PSD）→ 2. **景人分离**（BiRefNet 紧致人物抠图 `753×1023` + 无缝 1080p 纯背景补全）→ 3. **本地 See-through NF4 拆层**（`1024px` 峰值显存仅 `7.88 GB` + `scripts/prepare_seethrough_parts.py` 6px 安全膨胀重投影，**IoU 98.0%**，零轮廓残影）→ 4. **PSD2Live 3.14.0 无头自动绑定**（同步产出 `.moc3` v5、VTube Studio 包与 WebGL 实时动态壁纸）。
 
 ---
 
@@ -152,7 +173,9 @@ node scripts/build_oc.mjs \
 
 - [`SKILL.md`](./SKILL.md)：面向 AI Agent 的标准编排指令与质检门禁
 - [`scripts/check_env.mjs`](./scripts/check_env.mjs)：跨平台环境体检（支持 `--json`）
+- [`scripts/prepare_seethrough_parts.py`](./scripts/prepare_seethrough_parts.py)：See-through 图层安全膨胀重投影与壁纸脸部优化脚本
 - [`scripts/build_oc.mjs`](./scripts/build_oc.mjs)：跨平台一键复原、绑定与 `.moc3` 校验封装脚本
+- [`docs/`](./docs/)：GitHub Pages 在线 1920×1080 Live2D 交互式动态壁纸实测演示（兼容 Wallpaper Engine）
 - [`workflows/`](./workflows/)：适配 8–12 GB 与高显存的 ComfyUI-See-through 工作流模板
 - [`references/layer_decomposition.md`](./references/layer_decomposition.md)：拆层三路线对比与质检清单
 - [`references/export_targets.md`](./references/export_targets.md)：VTube Studio / AITuber OnAir / 动态壁纸 / 透明桌宠接入指南

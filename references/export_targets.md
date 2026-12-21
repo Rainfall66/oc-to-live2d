@@ -16,10 +16,15 @@ After `scripts/build_oc.mjs` completes and `validate-moc3` returns `"ok": true`,
 
 ## 3. 2.5D Interactive Live Wallpaper / Mobile Lock Screen
 Three options depending on the target device:
-- **Interactive Desktop Wallpaper (Recommended)**: Drag `<out_dir>/rig/export_web/index.html` into **Wallpaper Engine** (Web wallpaper type) or open-source **Lively Wallpaper** for crisp vector-sharp resolution, mouse gaze follow, and live hair physics.
+- **Interactive 16:9 Live2D Web Wallpaper (Recommended — see live demo in `docs/`)**:
+  - Separate the character from the 16:9 scene first (BiRefNet cutout + tight crop with `crop_meta.json`), inpaint a spotless 1920×1080 background plate, rig the tight crop via `PSD2Live`, then composite `export_web/` (`p2l.js` + `p2l_runtime.wasm` + `layout.p2lrt`) back at the exact percentage coordinates over the clean background.
+  - **Wallpaper Polish Tricks**:
+    - Expand the Live2D canvas width symmetrically around the character center (keeping height exact) so flowing long hair never clips at the canvas edge while preserving 1:1 scale.
+    - Disable PSD2Live's coupled `LOOK` behavior (`player.behaviors(1 | 2)`) and drive `ParamEyeBallX/Y` (+ `ParamEyeBallLX/RX` + `ParamEyeBallForm` jelly bounce) independently at full range while keeping `ParamAngleX/Y` to a graceful ±9°/±6° delayed follow — lively gaze with zero extreme-side-turn plane separation.
+    - Add a root-pinned traveling S-wave vertex deformer over high-density hair (`ArtMeshBackHair`, `ArtMeshFrontHair` + see-through companion mesh) and skirt (`ArtMeshBottomwear`) meshes synchronized with Canvas stardust / sakura petal particles and mouse-swipe wind impulses.
+  - Include a Wallpaper Engine `project.json` (`"type": "web"`) so the folder loads directly into **Wallpaper Engine** or open-source **Lively Wallpaper**.
 - **Wallpaper Engine 2.5D Editor**: Use the **Download Depth PSD** output from `ComfyUI-See-through` directly inside Wallpaper Engine's built-in editor to add parallax depth, water/hair shake effects, and ambient particles.
 - **60fps Seamless Looping Video (Mobile Lock Screen / Low-CPU Desktop)**: Use the `live2d-from-image` deterministic 60fps capture workflow or PSD2Live's FFmpeg export (`export_gif/` or MP4/WebM).
-- **Tip for scenic illustrations**: Separate the character from the scene background, inpaint the background hole with a local model (e.g., Anima / SDXL Inpaint), and composite the animated character back over the clean background.
 
 ## 4. Zero-SDK Web Showcase & Transparent Desktop Pet
 - **Project**: `https://github.com/Misakago/langcore-live2d-studio` (AGPL-3.0 code)

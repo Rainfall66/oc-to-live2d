@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twilight Rooftop — 1920×1080 Live2D Interactive Wallpaper</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #0b0e1a;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  /* 16:9 locked virtual stage that covers the viewport cleanly */
+  #viewport {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  #stage-frame {
+    position: relative;
+    width: max(100vw, calc(100vh * 16 / 9));
+    height: max(100vh, calc(100vw * 9 / 16));
+    overflow: hidden;
+  }
+  /* Background layer with slight overscan for 2.5D parallax */
+  #bg-layer {
+    position: absolute;
+    inset: -3%;
+    width: 106%;
+    height: 106%;
+    background: url("./bg_1920x1080.webp") center center / cover no-repeat;
+    will-change: transform;
+    transition: transform 0.08s linear;
+  }
+  /* Subtle warm twilight glow overlay */
+  #sun-glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 38% 49%, rgba(255, 198, 130, 0.22) 0%, rgba(255, 145, 110, 0.06) 35%, transparent 65%);
+    mix-blend-mode: screen;
+    pointer-events: none;
+    animation: glowPulse 6.5s ease-in-out infinite alternate;
+  }
+  @keyframes glowPulse {
+    from { opacity: 0.55; }
+    to   { opacity: 1.0; }
+  }
+  /* Live2D character canvas aligned 1:1 to crop_meta.json (cx=1206.5, top=57, h=1023 on 1920x1080)
+     Width expanded symmetrically (1100/1920 = 57.2917%) so flowing hair swings without clipping */
+  #char-wrap {
+    position: absolute;
+    left: 34.1927%;
+    top: 5.2778%;
+    width: 57.2917%;
+    height: 94.7222%;
+    will-change: transform;
+    pointer-events: auto;
+  }
+  #live2d-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: transparent;
+    touch-action: none;
+  }
+  /* Particle layer (stardust / sakura petals) */
+  #fx-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  /* Minimal glass HUD (press H to toggle; hidden by default in Wallpaper Engine) */
+  #hud {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(14, 18, 34, 0.62);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #eef2ff;
+    font-size: 12px;
+    z-index: 20;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  #hud.hidden {
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+  }
+  #hud label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  #hud select, #hud button {
+    background: rgba(255, 255, 255, 0.10);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 12px;
+    cursor: pointer;
+    outline: none;
+  }
+  #hud select option {
+    background: #14192d;
+    color: #fff;
+  }
+  #hud button:hover, #hud select:hover {
+    background: rgba(255, 255, 255, 0.18);
+  }
+  #hud-hint {
+    position: fixed;
+    left: 16px;
+    bottom: 14px;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.45);
+    pointer-events: none;
+    z-index: 15;
+    transition: opacity 0.3s ease;
+  }
+  #hud-hint.hidden { opacity: 0; }
+  #error-banner {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(180, 24, 48, 0.9);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    z-index: 30;
+    display: none;
+  }
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="stage-frame">
+    <div id="bg-layer"></div>
+    <div id="sun-glow"></div>
+    <div id="char-wrap">
+      <canvas id="live2d-canvas"></canvas>
+    </div>
+    <canvas id="fx-canvas"></canvas>
+  </div>
+</div>
+
+<div id="hud">
+  <label>表情 <select id="expr-select"><option value="">默认</option></select></label>
+  <label>动作 <select id="clip-select"><option value="">待机</option></select></label>
+  <label>转头
+    <select id="gaze-select">
+      <option value="subtle" selected>微动(壁纸推荐)</option>
+      <option value="full">大幅(皮套)</option>
+    </select>
+  </label>
+  <label>海风
+    <select id="wind-select">
+      <option value="0.55">微风</option>
+      <option value="1.0" selected>飘逸(推荐)</option>
+      <option value="1.65">强风</option>
+      <option value="0">关闭</option>
+    </select>
+  </label>
+  <label>特效
+    <select id="fx-select">
+      <option value="stardust" selected>黄昏星尘</option>
+      <option value="sakura">樱花飘落</option>
+      <option value="none">关闭</option>
+    </select>
+  </label>
+  <button id="btn-hide" title="按 H 键可重新显示">隐藏</button><a href="https://github.com/Rainfall66/oc-to-live2d" target="_blank" rel="noopener" style="color:#c7d2fe;text-decoration:none;border:1px solid rgba(255,255,255,0.18);border-radius:8px;padding:4px 8px;background:rgba(255,255,255,0.08);white-space:nowrap;">GitHub ↗</a>
+</div>
+<div id="hud-hint">按 H 键显隐控制栏 · 移动鼠标体验 2.5D 视差与眼神跟随</div>
+<div id="error-banner"></div>
+
+<script type="module">
+import { P2LPlayer } from "./p2l.js";
+
+const bgLayer = document.getElementById("bg-layer");
+const charWrap = document.getElementById("char-wrap");
+const l2dCanvas = document.getElementById("live2d-canvas");
+const fxCanvas = document.getElementById("fx-canvas");
+const fxCtx = fxCanvas.getContext("2d");
+const hud = document.getElementById("hud");
+const hudHint = document.getElementById("hud-hint");
+const exprSelect = document.getElementById("expr-select");
+const clipSelect = document.getElementById("clip-select");
+const gazeSelect = document.getElementById("gaze-select");
+const windSelect = document.getElementById("wind-select");
+const fxSelect = document.getElementById("fx-select");
+const errBanner = document.getElementById("error-banner");
+
+const state = {
+  targetX: 0,
+  targetY: 0,
+  curX: 0,
+  curY: 0,
+  eyeX: 0,
+  eyeY: 0,
+  eyeVelX: 0,
+  eyeVelY: 0,
+  headX: 0,
+  headY: 0,
+  lastPointerX: 0,
+  windImpulse: 0,
+  windStrength: 1.0,
+  liveGust: 0,
+  nowSec: 0,
+  parallaxScale: 1.0,
+  gazeMode: "subtle",
+  particleMode: "stardust",
+  player: null,
+};
+gazeSelect.onchange = () => { state.gazeMode = gazeSelect.value; };
+windSelect.onchange = () => { state.windStrength = Number(windSelect.value); };
+
+// Hide HUD automatically inside Wallpaper Engine unless explicitly toggled
+if (window.wallpaperRegisterAudioListener || navigator.userAgent.includes("WallpaperEngine")) {
+  hud.classList.add("hidden");
+  hudHint.classList.add("hidden");
+}
+
+window.wallpaperPropertyListener = {
+  applyUserProperties(props) {
+    if (props.particle_mode) {
+      state.particleMode = props.particle_mode.value;
+      fxSelect.value = state.particleMode;
+      rebuildParticles();
+    }
+    if (props.parallax_strength) {
+      state.parallaxScale = props.parallax_strength.value / 100;
+    }
+    if (props.show_hud) {
+      const show = Boolean(props.show_hud.value);
+      hud.classList.toggle("hidden", !show);
+      hudHint.classList.toggle("hidden", !show);
+    }
+  }
+};
+
+document.getElementById("btn-hide").onclick = () => {
+  hud.classList.add("hidden");
+  hudHint.classList.add("hidden");
+};
+window.addEventListener("keydown", (e) => {
+  if (e.key === "h" || e.key === "H") {
+    hud.classList.toggle("hidden");
+    hudHint.classList.toggle("hidden");
+  }
+});
+
+window.addEventListener("pointermove", (e) => {
+  const nx = (e.clientX / window.innerWidth) * 2 - 1;
+  const ny = 1 - (e.clientY / window.innerHeight) * 2;
+  const dx = nx - state.lastPointerX;
+  state.lastPointerX = nx;
+  // Mouse swipe injects a gentle breeze impulse through her hair
+  state.windImpulse = Math.max(-1.6, Math.min(1.6, state.windImpulse + dx * 4.5));
+  state.targetX = Math.max(-1, Math.min(1, nx));
+  state.targetY = Math.max(-1, Math.min(1, ny));
+});
+window.addEventListener("pointerleave", () => {
+  state.targetX = 0;
+  state.targetY = 0;
+});
+
+// Particle system (Twilight Stardust / Sakura Petals)
+let particles = [];
+function resizeFx() {
+  const rect = fxCanvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  fxCanvas.width = Math.max(1, Math.round(rect.width * dpr));
+  fxCanvas.height = Math.max(1, Math.round(rect.height * dpr));
+  fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener("resize", resizeFx);
+resizeFx();
+
+function spawnParticle(mode, randomY = true) {
+  const w = fxCanvas.clientWidth || 1920;
+  const h = fxCanvas.clientHeight || 1080;
+  if (mode === "sakura") {
+    return {
+      x: Math.random() * (w + 200) - 100,
+      y: randomY ? Math.random() * h : -20 - Math.random() * 80,
+      size: 6 + Math.random() * 9,
+      vx: -0.7 - Math.random() * 1.1,
+      vy: 0.9 + Math.random() * 1.3,
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 0.04,
+      phase: Math.random() * Math.PI * 2,
+      alpha: 0.45 + Math.random() * 0.45,
+      depth: 0.4 + Math.random() * 0.8,
+    };
+  }
+  // stardust / twilight warm fireflies
+  return {
+    x: Math.random() * w,
+    y: randomY ? Math.random() * h : h + 15,
+    size: 1.5 + Math.random() * 3.2,
+    vx: (Math.random() - 0.35) * 0.35,
+    vy: -0.22 - Math.random() * 0.45,
+    phase: Math.random() * Math.PI * 2,
+    alpha: 0.25 + Math.random() * 0.55,
+    warm: Math.random() > 0.35,
+  };
+}
+
+function rebuildParticles() {
+  particles = [];
+  if (state.particleMode === "none") return;
+  const count = state.particleMode === "sakura" ? 42 : 56;
+  for (let i = 0; i < count; i++) particles.push(spawnParticle(state.particleMode, true));
+}
+rebuildParticles();
+fxSelect.onchange = () => {
+  state.particleMode = fxSelect.value;
+  rebuildParticles();
+};
+
+function drawSakuraPetal(ctx, p, t) {
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(p.rot);
+  const scaleY = 0.45 + 0.55 * Math.abs(Math.sin(t * 0.0018 + p.phase));
+  ctx.scale(1, scaleY);
+  const s = p.size;
+  const grad = ctx.createRadialGradient(-s * 0.2, -s * 0.2, s * 0.1, 0, 0, s);
+  grad.addColorStop(0, `rgba(255, 240, 246, ${p.alpha})`);
+  grad.addColorStop(0.65, `rgba(255, 188, 210, ${p.alpha * 0.92})`);
+  grad.addColorStop(1, `rgba(244, 146, 178, ${p.alpha * 0.72})`);
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(0, -s * 0.8);
+  ctx.bezierCurveTo(s * 0.9, -s * 0.7, s * 0.95, s * 0.45, 0, s * 0.85);
+  ctx.bezierCurveTo(-s * 0.95, s * 0.45, -s * 0.9, -s * 0.7, 0, -s * 0.8);
+  ctx.fill();
+  ctx.restore();
+}
+
+function tick(now) {
+  state.nowSec = now * 0.001;
+  state.windImpulse *= 0.94;
+  // Organic coastal breeze envelope (gentle continuous breeze + periodic gusts)
+  const t = state.nowSec;
+  const gustEnv = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(t * 0.58) * Math.cos(t * 0.23 + 0.8));
+  state.liveGust = gustEnv * state.windStrength;
+
+  // Smooth parallax & Live2D gaze interpolation
+  state.curX += (state.targetX - state.curX) * 0.08;
+  state.curY += (state.targetY - state.curY) * 0.08;
+
+  const ps = state.parallaxScale;
+  const bgTx = -state.curX * 16 * ps;
+  const bgTy = state.curY * 10 * ps;
+  bgLayer.style.transform = `translate3d(${bgTx.toFixed(2)}px, ${bgTy.toFixed(2)}px, 0)`;
+
+  const charTx = state.curX * 6 * ps;
+  const charTy = -state.curY * 3 * ps;
+  charWrap.style.transform = `translate3d(${charTx.toFixed(2)}px, ${charTy.toFixed(2)}px, 0)`;
+
+  if (state.player) {
+    // Character sits around x = +0.25 in normalized screen space
+    const rawX = Math.max(-1, Math.min(1, (state.targetX - 0.25) * 1.15));
+    const rawY = Math.max(-1, Math.min(1, state.targetY * 1.05));
+
+    // 1. Fast, full-range eye gaze tracking (decoupled from head turn!) + subtle micro-saccades
+    const prevEyeX = state.eyeX;
+    const prevEyeY = state.eyeY;
+    const microX = Math.sin(now * 0.0017) * 0.05 + Math.sin(now * 0.0043) * 0.025;
+    const microY = Math.cos(now * 0.0013) * 0.04;
+    const goalEyeX = Math.max(-1, Math.min(1, rawX + microX));
+    const goalEyeY = Math.max(-1, Math.min(1, rawY + microY));
+    state.eyeX += (goalEyeX - state.eyeX) * 0.24;
+    state.eyeY += (goalEyeY - state.eyeY) * 0.24;
+
+    // Eye jelly bounce driven by eye movement velocity
+    const speed = Math.hypot(state.eyeX - prevEyeX, state.eyeY - prevEyeY);
+    state.eyeVelX += (Math.min(1, speed * 9.5) - state.eyeVelX) * 0.25;
+
+    // 2. Slower, graceful head + body follow (keeps face/eyes coplanar without extreme 2.5D split)
+    state.headX += (rawX - state.headX) * 0.065;
+    state.headY += (rawY - state.headY) * 0.065;
+
+    const isFull = state.gazeMode === "full";
+    const maxYaw   = isFull ? 24 : 9.5;
+    const maxPitch = isFull ? 15 : 6.0;
+    const maxRoll  = isFull ? 10 : 4.5;
+    const maxBody  = isFull ? 7  : 3.2;
+
+    const p = state.player;
+    // Full lively eyeball travel (base + blendshape gaze boost)
+    p.setParameter("ParamEyeBallX", state.eyeX);
+    p.setParameter("ParamEyeBallY", state.eyeY);
+    p.setParameter("ParamEyeBallLX", state.eyeX * 0.65);
+    p.setParameter("ParamEyeBallRX", state.eyeX * 0.65);
+    p.setParameter("ParamEyeBallLY", state.eyeY * 0.55);
+    p.setParameter("ParamEyeBallRY", state.eyeY * 0.55);
+    p.setParameter("ParamEyeBallForm", Math.sin(now * 0.012) * state.eyeVelX * 0.65);
+
+    // Subtle organic idle sway + delayed head/body follow
+    const idleZ = Math.sin(now * 0.00095) * 1.6;
+    const idleY = Math.sin(now * 0.00072 + 1.1) * 1.1;
+    p.setParameter("ParamAngleX", state.headX * maxYaw);
+    p.setParameter("ParamAngleY", state.headY * maxPitch + idleY);
+    p.setParameter("ParamAngleZ", -state.headX * maxRoll + idleZ);
+    p.setParameter("ParamBodyAngleX", state.headX * maxBody);
+    p.setParameter("ParamBodyAngleZ", -state.headX * (maxBody * 0.45) + idleZ * 0.35);
+
+    // Gentle rooftop evening breeze driving hair & skirt physics continuously
+    const breezeX = -18 + Math.sin(now * 0.0011) * 28 + Math.sin(now * 0.0029) * 12 + state.curX * 18;
+    const breezeY = Math.cos(now * 0.0014) * 8;
+    p.wind(breezeX, breezeY);
+  }
+
+  // Render particles
+  const w = fxCanvas.clientWidth;
+  const h = fxCanvas.clientHeight;
+  fxCtx.clearRect(0, 0, w, h);
+
+  if (state.particleMode !== "none") {
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      if (state.particleMode === "sakura") {
+        const sway = Math.sin(now * 0.0014 + p.phase) * 0.65;
+        // Blow petals rightward with the same rooftop sea breeze that lifts her hair
+        p.x += (0.55 + state.liveGust * 1.35 + state.windImpulse * 1.4) * p.depth + sway * 0.6;
+        p.y += p.vy * (0.85 + 0.25 * p.depth);
+        p.rot += p.vrot + state.liveGust * 0.015;
+        if (p.y > h + 30 || p.x < -120 || p.x > w + 140) {
+          particles[i] = spawnParticle("sakura", false);
+          particles[i].x = Math.random() * (w + 300) - 240;
+          continue;
+        }
+        drawSakuraPetal(fxCtx, p, now);
+      } else {
+        p.x += p.vx + Math.sin(now * 0.0009 + p.phase) * 0.25 + state.curX * 0.18;
+        p.y += p.vy;
+        if (p.y < -20 || p.x < -20 || p.x > w + 20) {
+          particles[i] = spawnParticle("stardust", false);
+          continue;
+        }
+        const twinkle = 0.55 + 0.45 * Math.sin(now * 0.0028 + p.phase);
+        const a = p.alpha * twinkle;
+        const r = p.size * 2.6;
+        const g = fxCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+        if (p.warm) {
+          g.addColorStop(0, `rgba(255, 232, 185, ${a})`);
+          g.addColorStop(0.5, `rgba(255, 195, 130, ${a * 0.4})`);
+          g.addColorStop(1, "rgba(255, 180, 110, 0)");
+        } else {
+          g.addColorStop(0, `rgba(210, 230, 255, ${a})`);
+          g.addColorStop(0.5, `rgba(155, 195, 255, ${a * 0.4})`);
+          g.addColorStop(1, "rgba(130, 175, 255, 0)");
+        }
+        fxCtx.fillStyle = g;
+        fxCtx.beginPath();
+        fxCtx.arc(p.x, p.y, r, 0, Math.PI * 2);
+        fxCtx.fill();
+      }
+    }
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+// Initialize PSD2Live WebGL Live2D Player
+try {
+  const player = await P2LPlayer.create(l2dCanvas, "./p2l_runtime.wasm", "./layout.p2lrt");
+  state.player = player;
+  // Keep automatic blink (1) + breathing (2), disable built-in coupled gaze (4) so eyes & head move independently
+  player.behaviors(1 | 2);
+  if (player.advancedFeatures) {
+    player.setAdvanced(player.advancedFeatures);
+  }
+
+  // Traveling S-wave sea breeze deformer over high-density Live2D hair & skirt meshes
+  // Roots stay 100% locked to the head/waist; tips ripple in multi-strand phase-lagged waves!
+  player.meshDeform = (meshId, verts, rest) => {
+    const s = state.windStrength;
+    if (s <= 0.001 && Math.abs(state.windImpulse) <= 0.005) return;
+    const t = state.nowSec;
+    const gust = state.liveGust;
+    const imp = state.windImpulse;
+
+    if (meshId === "ArtMeshBackHair") {
+      // 792-vertex back hair: lock crown above y=125, ripple down to y=731
+      for (let i = 0; i < verts.length; i += 2) {
+        const rx = rest[i], ry = rest[i + 1];
+        const u = Math.max(0, Math.min(1, (ry - 120) / 611));
+        if (u <= 0) continue;
+        // Root pinned tightly, tips flare freely
+        const w = u * u * (0.40 + 0.60 * u);
+        // Split strands smoothly across horizontal span (center x ~ 377)
+        const nx = (rx - 377) / 350;
+        const strandPhase = nx * 2.4 + Math.sin(nx * 5.2) * 0.7;
+        // Traveling S-wave from root to tips + high-frequency silk flutter
+        const wave1 = Math.sin(t * 2.35 - u * 4.4 + strandPhase);
+        const wave2 = Math.sin(t * 4.15 - u * 7.2 - strandPhase * 1.4) * 0.35;
+        // Steady directional rooftop breeze + gusts + mouse swipe
+        const steadyBias = (11.5 * gust + imp * 18.0) * (0.85 + 0.30 * Math.abs(nx));
+        const dx = (steadyBias + (wave1 + wave2) * (15.5 * s + 5.0 * gust)) * w;
+        // Subtle aerodynamic lift as hair streams sideways
+        const lift = -Math.abs(dx) * 0.22 + Math.cos(t * 2.1 - u * 3.8 + strandPhase) * 3.2 * s * w;
+        verts[i] += dx;
+        verts[i + 1] += lift;
+      }
+    } else if (meshId === "ArtMeshFrontHair" || meshId === "ArtSeeThrough_2dcee5") {
+      // 279-vertex front bangs + long framing side locks (y: 25 -> 360)
+      for (let i = 0; i < verts.length; i += 2) {
+        const rx = rest[i], ry = rest[i + 1];
+        const u = Math.max(0, Math.min(1, (ry - 125) / 235));
+        if (u <= 0) continue;
+        const w = u * u;
+        const dxCenter = rx - 326;
+        // Center bangs flutter gently; long side locks (|dxCenter| > 65) flow wider
+        const sideFactor = Math.max(0, Math.min(1, (Math.abs(dxCenter) - 55) / 70));
+        const amp = (4.2 + 9.8 * sideFactor) * s;
+        const phase = dxCenter * 0.022;
+        const wave = Math.sin(t * 2.85 - u * 3.9 + phase) * 0.72
+                   + Math.sin(t * 4.9 - u * 6.0 - phase) * 0.28;
+        const dx = (3.8 * gust * (0.45 + 0.75 * sideFactor) + imp * (6.5 + 8.0 * sideFactor) + wave * amp) * w;
+        const dy = -Math.abs(dx) * 0.16 + Math.cos(t * 2.6 - u * 3.2 + phase) * 1.5 * s * w;
+        verts[i] += dx;
+        verts[i + 1] += dy;
+      }
+    } else if (meshId === "ArtMeshBottomwear") {
+      // 158-vertex pleated skirt (y: 738 -> 974): pin waist, ripple hem with the same breeze
+      for (let i = 0; i < verts.length; i += 2) {
+        const rx = rest[i], ry = rest[i + 1];
+        const u = Math.max(0, Math.min(1, (ry - 758) / 216));
+        if (u <= 0) continue;
+        const w = u * u;
+        const phase = (rx - 333) * 0.018;
+        const wave = Math.sin(t * 2.4 - u * 3.5 + phase) * 0.75 + Math.sin(t * 4.2 + phase * 1.5) * 0.25;
+        const dx = (4.5 * gust + imp * 6.0 + wave * 6.5 * s) * w;
+        const dy = -Math.abs(dx) * 0.14;
+        verts[i] += dx;
+        verts[i + 1] += dy;
+      }
+    }
+  };
+  for (const id of player.expressions) {
+    exprSelect.add(new Option(id, id));
+  }
+  for (const id of player.clips) {
+    clipSelect.add(new Option(id, id));
+  }
+  // Mouth is now crisply baked into face; keep natural neutral expression by default
+  if (player.clips.includes("Idle")) {
+    clipSelect.value = "Idle";
+    player.play("Idle");
+  }
+  exprSelect.onchange = () => player.expression(exprSelect.value || null);
+  clipSelect.onchange = () => player.play(clipSelect.value || null);
+
+  // Subtle interactive reaction when clicking character
+  l2dCanvas.addEventListener("pointerdown", (e) => {
+    const hit = player.hitTest(e.clientX, e.clientY);
+    if (hit && player.clips.includes("Nod")) {
+      player.play("Nod");
+      setTimeout(() => {
+        if (player.clips.includes("Idle")) player.play("Idle");
+      }, 2200);
+    }
+  });
+} catch (err) {
+  errBanner.style.display = "block";
+  errBanner.textContent = "Live2D 加载失败: " + String(err) + (location.protocol === "file:" ? "（请通过本地 HTTP 服务或 GitHub Pages 打开，或直接导入 Wallpaper Engine）" : "");
+}
+</script>
+</body>
+</html>
+

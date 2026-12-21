@@ -5,10 +5,29 @@
 # OC to Live2D — Portable Agent Skill
 
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](./LICENSE)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-6366f1?logo=githubpages&logoColor=white)](https://rainfall66.github.io/oc-to-live2d/)
 
 A model-agnostic, cross-agent **Agent Skill** that turns a single character illustration (OC) or layered PSD into a **Live2D Cubism 5 model (`.moc3`)**, **VTube Studio package**, **interactive 2.5D live wallpaper**, or **AITuber avatar** — runnable 100% locally with zero Live2D Cubism Editor requirement.
 
 Compatible with **Antigravity**, **Codex**, **Cursor**, **Copilot CLI**, and other non-Anthropic agents supporting the open Agent Skills (`SKILL.md`) format.
+
+## Live Interactive Demo (GitHub Pages)
+
+👉 **[Launch 1920×1080 Live2D Interactive Wallpaper Demo](https://rainfall66.github.io/oc-to-live2d/)**
+
+[![Interactive Live2D Wallpaper Live Screenshot](./docs/assets/demo_live.jpg)](https://rainfall66.github.io/oc-to-live2d/)
+
+Built end-to-end from **a single flat 1920×1080 RGB image** with zero manual Live2D Cubism Editor rigging:
+- **Decoupled Eye Gaze & Head Follow**: Full-range eye tracking + eye-jelly bounce leading a graceful delayed head/body follow.
+- **Traveling S-Wave Hair & Skirt Breeze**: Root-pinned multi-strand sea breeze across high-density hair/skirt meshes — swipe your pointer across the screen to brush her hair with wind.
+- **2.5D Depth Parallax & Dual Particle FX**: Switch between Twilight Stardust and Sakura Petals, test expressions/motions, toggle head-turn range & breeze strength, or press `H` to hide the HUD.
+- **Wallpaper Engine Ready**: The entire `docs/` bundle includes a valid `project.json` (`"type": "web"`).
+
+### End-to-End Pipeline Breakdown (Real Output)
+
+![4-Stage End-to-End Pipeline Breakdown](./docs/assets/pipeline_breakdown.jpg)
+
+1. **Single 1920×1080 Flat Illustration** → 2. **BiRefNet Subject Cutout (`753×1023`) + Seamless Empty Background Plate** → 3. **Local See-through NF4 Decomposition (`1024px`, `7.88 GB` peak VRAM) + Safe-Dilation Native-Pixel Re-Projection (`98.0% IoU`, zero outline bleed)** → 4. **PSD2Live 3.14.0 Headless Auto-Rig (`.moc3` v5 + VTube Studio + WebGL Interactive Wallpaper)**.
 
 ## Pipeline Overview
 
