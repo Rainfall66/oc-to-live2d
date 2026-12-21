@@ -112,13 +112,17 @@ node scripts/check_env.mjs
 
 ## Upstream Ecosystem Credits
 
-This skill orchestrates the following open-source projects (install them separately according to their own licenses):
-- [shitagaki-lab/see-through](https://github.com/shitagaki-lab/see-through) & [jtydhr88/ComfyUI-See-through](https://github.com/jtydhr88/ComfyUI-See-through)
-- [shino369/live2d-from-image](https://github.com/shino369/live2d-from-image)
-- [tsunehimatoi/psd2live](https://github.com/tsunehimatoi/psd2live)
-- [shinshin86/aituber-onair](https://github.com/shinshin86/aituber-onair)
-- [Misakago/langcore-live2d-studio](https://github.com/Misakago/langcore-live2d-studio)
+This skill orchestrates the following upstream projects (install them separately according to their own licenses; see [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md) for full notices):
+- [shitagaki-lab/see-through](https://github.com/shitagaki-lab/see-through) (Apache-2.0; weights subject to CreativeML Open RAIL++-M) & [jtydhr88/ComfyUI-See-through](https://github.com/jtydhr88/ComfyUI-See-through) (MIT)
+- [24yearsold NF4 See-through Weights](https://huggingface.co/24yearsold/seethroughv0.0.2_layerdiff3d_nf4) & [Marigold NF4](https://huggingface.co/24yearsold/seethroughv0.0.1_marigold_nf4) (Apache-2.0 / CreativeML Open RAIL++-M)
+- [ZhengPeng7/BiRefNet](https://github.com/ZhengPeng7/BiRefNet) (MIT) — local foreground/background subject matting
+- [shino369/live2d-from-image](https://github.com/shino369/live2d-from-image) (MIT)
+- [tsunehimatoi/psd2live](https://github.com/tsunehimatoi/psd2live) (GPL-3.0 desktop/CLI; MIT `runtime/` & `targets/web/` used in `docs/`)
+- [shinshin86/aituber-onair](https://github.com/shinshin86/aituber-onair) (MIT)
+- [Misakago/langcore-live2d-studio](https://github.com/Misakago/langcore-live2d-studio) (AGPL-3.0, documented as an external reference only — zero code bundled)
 
-## License
+## License & Third-Party Notice
 
-Licensed under **[MITNC-1.0 (`LicenseRef-MITNC-1.0`)](./LICENSE)** — permissive MIT-style terms for everyone except Anthropic, PBC and its affiliates/models. See [`LICENSE`](./LICENSE) for full terms.
+- **Original Work**: All original skill instructions, scripts, workflow templates, and demo page code in this repository are licensed under **[MITNC-1.0 (`LicenseRef-MITNC-1.0`)](./LICENSE)** — permissive MIT-style terms for everyone except Anthropic, PBC and its affiliates/models. See [`LICENSE`](./LICENSE) for full terms.
+- **Bundled Third-Party Runtime (`docs/p2l.js`, `docs/p2l_runtime.wasm`)**: Derived from / built by [PSD2Live](https://github.com/tsunehimatoi/psd2live) (`targets/web/` and `runtime/`) and **remain under the upstream MIT License** (`Copyright (c) 2026 PSD2Live contributors`). Full license text and crate notices are in [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md).
+- **Trademarks & Formats**: This repository is an independent open-source project unaffiliated with **Live2D Inc.** and distributes **no Live2D Cubism SDK binaries, headers, or proprietary components**. `Live2D`, `Cubism`, `.moc3`, `VTube Studio`, and `Wallpaper Engine` are trademarks of their respective owners, referenced solely to describe format interoperability. Users exporting or commercially distributing `.moc3` files or AI model outputs are responsible for complying with the applicable EULAs and model licenses.

@@ -1,5 +1,7 @@
 // PSD2Live web player: plays a .p2lrt rig with the PSD2Live runtime (WebAssembly) on a WebGL canvas.
-// MIT License.
+// Upstream: https://github.com/tsunehimatoi/psd2live (targets/web/)
+// Copyright (c) 2026 PSD2Live contributors — MIT License (full license text in ../THIRD_PARTY_NOTICES.md).
+// Modified by Rainfall66 (2026): added optional per-mesh `meshDeform` callback hook for live breeze physics.
 //
 //   import { P2LPlayer } from "./p2l.js";
 //   const player = await P2LPlayer.create(canvas, "p2l_runtime.wasm", "model.p2lrt");

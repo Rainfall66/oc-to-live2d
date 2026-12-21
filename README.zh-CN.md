@@ -185,15 +185,19 @@ node scripts/build_oc.mjs \
 
 ## 致谢与上游开源项目
 
-本 Skill 编排并衔接了以下优秀开源项目（请按各自协议单独安装与使用）：
-- [shitagaki-lab/see-through](https://github.com/shitagaki-lab/see-through) & [jtydhr88/ComfyUI-See-through](https://github.com/jtydhr88/ComfyUI-See-through)
-- [shino369/live2d-from-image](https://github.com/shino369/live2d-from-image)
-- [tsunehimatoi/psd2live](https://github.com/tsunehimatoi/psd2live)
-- [shinshin86/aituber-onair](https://github.com/shinshin86/aituber-onair)
-- [Misakago/langcore-live2d-studio](https://github.com/Misakago/langcore-live2d-studio)
+本 Skill 编排并衔接了以下优秀上游项目与模型权重（除 `docs/` 演示页内联的 MIT 运行时外，其余项目均未打包在本仓库内，请按各自协议单独安装与使用；完整第三方声明见 [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md)）：
+- [shitagaki-lab/see-through](https://github.com/shitagaki-lab/see-through)（Apache-2.0；模型权重同时受 CreativeML Open RAIL++-M 限制）& [jtydhr88/ComfyUI-See-through](https://github.com/jtydhr88/ComfyUI-See-through)（MIT）
+- [24yearsold See-through NF4 量化权重](https://huggingface.co/24yearsold/seethroughv0.0.2_layerdiff3d_nf4) & [Marigold NF4](https://huggingface.co/24yearsold/seethroughv0.0.1_marigold_nf4)（Apache-2.0 / CreativeML Open RAIL++-M）
+- [ZhengPeng7/BiRefNet](https://github.com/ZhengPeng7/BiRefNet)（MIT）—— 16:9 场景壁纸本地景人分离抠图
+- [shino369/live2d-from-image](https://github.com/shino369/live2d-from-image)（MIT）
+- [tsunehimatoi/psd2live](https://github.com/tsunehimatoi/psd2live)（主程序与 Cubism/PSD 导出器为 GPL-3.0；`runtime/` 与 `targets/web/` 为独立 MIT，`docs/` 演示页使用了其 MIT 网页运行时）
+- [shinshin86/aituber-onair](https://github.com/shinshin86/aituber-onair)（MIT）
+- [Misakago/langcore-live2d-studio](https://github.com/Misakago/langcore-live2d-studio)（AGPL-3.0，仅作外部可选出口文档引用，未包含其任何代码）
 
 ---
 
-## 许可协议
+## 许可协议与第三方声明
 
-本项目采用 **[MITNC-1.0（`LicenseRef-MITNC-1.0`）](./LICENSE)** 协议：对除 Anthropic, PBC 及其关联方/模型以外的所有个人与组织授予等同 MIT 的宽松使用、修改、分发与商用权限。完整条款见 [`LICENSE`](./LICENSE)。
+- **本仓库原创部分**：本仓库原创的 Skill 指令、编排脚本、工作流模板与演示页封装代码采用 **[MITNC-1.0（`LicenseRef-MITNC-1.0`）](./LICENSE)** 协议：对除 Anthropic, PBC 及其关联方/模型以外的所有个人与组织授予等同 MIT 的宽松使用、修改、分发与商用权限。完整条款见 [`LICENSE`](./LICENSE)。
+- **打包分发的第三方运行时（`docs/p2l.js`、`docs/p2l_runtime.wasm`）**：来自 [PSD2Live](https://github.com/tsunehimatoi/psd2live) 的 `targets/web/` 与 `runtime/` 模块，**仍受上游原始 MIT 协议约束**（`Copyright (c) 2026 PSD2Live contributors`），不受根目录 `MITNC-1.0` 覆盖。完整协议文本及内置 Rust 解压库声明见 [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md)。
+- **第三方商标与格式免责**：本项目为独立开源工具，与 **Live2D Inc.** 及其他提及软件的权利方无任何关联、赞助或背书关系；本仓库及演示页**不包含、不分发任何 Live2D Cubism SDK 二进制文件、头文件或专有组件**。文中提及的 `Live2D`、`Cubism`、`.moc3`、`VTube Studio`、`Wallpaper Engine` 均为各自所有者的商标或格式名称，仅用于描述格式互操作性。若你导出、分发或商用 `.moc3` 文件或 AI 模型权重输出，须自行遵守 Live2D Inc. 及相关模型（如 CreativeML Open RAIL++-M）的适用许可协议。
