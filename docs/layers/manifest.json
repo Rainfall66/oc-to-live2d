@@ -1,0 +1,374 @@
+{
+  "name": "twilight_girl",
+  "canvasWidth": 753,
+  "canvasHeight": 1023,
+  "layerCount": 19,
+  "totalBytes": 238524,
+  "reference": "composite_ref.webp",
+  "layers": [
+    {
+      "index": 1,
+      "id": "back",
+      "file": "01_back.webp",
+      "zh": "后发",
+      "en": "Back Hair",
+      "seethrough": "back hair",
+      "group": "hair",
+      "tags": [
+        "hair",
+        "back"
+      ],
+      "note": "AI 透视补全了被身体与脖颈遮挡的整片后发，支持独立 S 形海风飘动",
+      "x": 25,
+      "y": 24,
+      "w": 704,
+      "h": 715,
+      "bytes": 85680
+    },
+    {
+      "index": 2,
+      "id": "arm_right",
+      "file": "02_arm_right.webp",
+      "zh": "右臂",
+      "en": "Right Arm",
+      "seethrough": "handwear-r",
+      "group": "body",
+      "tags": [
+        "arm",
+        "right"
+      ],
+      "note": "独立右臂/袖子分件，位于躯干后方",
+      "x": 43,
+      "y": 361,
+      "w": 245,
+      "h": 566,
+      "bytes": 17526
+    },
+    {
+      "index": 3,
+      "id": "legs",
+      "file": "03_legs.webp",
+      "zh": "双腿",
+      "en": "Legs",
+      "seethrough": "legwear",
+      "group": "body",
+      "tags": [
+        "legs"
+      ],
+      "note": "双腿与裙底衔接区，已安全膨胀去重影",
+      "x": 173,
+      "y": 772,
+      "w": 311,
+      "h": 251,
+      "bytes": 13508
+    },
+    {
+      "index": 4,
+      "id": "skirt",
+      "file": "04_skirt.webp",
+      "zh": "裙摆",
+      "en": "Skirt",
+      "seethrough": "bottomwear",
+      "group": "body",
+      "tags": [
+        "skirt",
+        "bottom"
+      ],
+      "note": "独立下装裙摆图层，支持与海风同步摇摆",
+      "x": 126,
+      "y": 737,
+      "w": 416,
+      "h": 238,
+      "bytes": 14186
+    },
+    {
+      "index": 5,
+      "id": "torso",
+      "file": "05_torso.webp",
+      "zh": "上衣躯干",
+      "en": "Torso / Top",
+      "seethrough": "topwear",
+      "group": "body",
+      "tags": [
+        "top",
+        "body"
+      ],
+      "note": "水手服领口与躯干，原生高清像素重投影",
+      "x": 153,
+      "y": 313,
+      "w": 345,
+      "h": 539,
+      "bytes": 40194
+    },
+    {
+      "index": 6,
+      "id": "arm_left",
+      "file": "06_arm_left.webp",
+      "zh": "左臂",
+      "en": "Left Arm",
+      "seethrough": "handwear-l",
+      "group": "body",
+      "tags": [
+        "arm",
+        "left"
+      ],
+      "note": "独立左臂/袖子分件",
+      "x": 438,
+      "y": 368,
+      "w": 214,
+      "h": 596,
+      "bytes": 16818
+    },
+    {
+      "index": 7,
+      "id": "neck",
+      "file": "07_neck.webp",
+      "zh": "脖颈",
+      "en": "Neck",
+      "seethrough": "neck",
+      "group": "head",
+      "tags": [
+        "neck"
+      ],
+      "note": "AI 向上补全了下巴与头发遮挡处的脖颈连接区",
+      "x": 316,
+      "y": 249,
+      "w": 81,
+      "h": 103,
+      "bytes": 3148
+    },
+    {
+      "index": 8,
+      "id": "ear_right",
+      "file": "08_ear_right.webp",
+      "zh": "右耳",
+      "en": "Right Ear",
+      "seethrough": "ears-r",
+      "group": "head",
+      "tags": [
+        "ear",
+        "right"
+      ],
+      "note": "按标准 Live2D 层级置于脸部后方，随转头产生景深",
+      "x": 239,
+      "y": 197,
+      "w": 48,
+      "h": 63,
+      "bytes": 1908
+    },
+    {
+      "index": 9,
+      "id": "ear_left",
+      "file": "09_ear_left.webp",
+      "zh": "左耳",
+      "en": "Left Ear",
+      "seethrough": "ears-l",
+      "group": "head",
+      "tags": [
+        "ear",
+        "left"
+      ],
+      "note": "按标准 Live2D 层级置于脸部后方",
+      "x": 413,
+      "y": 190,
+      "w": 48,
+      "h": 65,
+      "bytes": 1896
+    },
+    {
+      "index": 10,
+      "id": "face",
+      "file": "10_face.webp",
+      "zh": "脸部基底",
+      "en": "Face Base",
+      "seethrough": "face",
+      "group": "head",
+      "tags": [
+        "face"
+      ],
+      "note": "AI 补全刘海下方额头，并已柔化烘焙刘海阴影、合入柔和闭口微笑与点鼻",
+      "x": 246,
+      "y": 80,
+      "w": 201,
+      "h": 230,
+      "bytes": 7818
+    },
+    {
+      "index": 11,
+      "id": "white_right",
+      "file": "11_white_right.webp",
+      "zh": "右眼白",
+      "en": "Right Sclera",
+      "seethrough": "eyewhite-r",
+      "group": "eyes",
+      "tags": [
+        "eye",
+        "white",
+        "right"
+      ],
+      "note": "独立眼白遮罩基底，确保眼球追踪不越界",
+      "x": 272,
+      "y": 193,
+      "w": 43,
+      "h": 35,
+      "bytes": 1188
+    },
+    {
+      "index": 12,
+      "id": "white_left",
+      "file": "12_white_left.webp",
+      "zh": "左眼白",
+      "en": "Left Sclera",
+      "seethrough": "eyewhite-l",
+      "group": "eyes",
+      "tags": [
+        "eye",
+        "white",
+        "left"
+      ],
+      "note": "独立眼白遮罩基底",
+      "x": 369,
+      "y": 189,
+      "w": 44,
+      "h": 33,
+      "bytes": 1184
+    },
+    {
+      "index": 13,
+      "id": "iris_right",
+      "file": "13_iris_right.webp",
+      "zh": "右虹膜",
+      "en": "Right Iris",
+      "seethrough": "irides-r",
+      "group": "eyes",
+      "tags": [
+        "eye",
+        "iris",
+        "right"
+      ],
+      "note": "独立瞳孔/虹膜层，支持全幅眼神追踪与果冻眼弹性",
+      "x": 283,
+      "y": 191,
+      "w": 29,
+      "h": 35,
+      "bytes": 1178
+    },
+    {
+      "index": 14,
+      "id": "iris_left",
+      "file": "14_iris_left.webp",
+      "zh": "左虹膜",
+      "en": "Left Iris",
+      "seethrough": "irides-l",
+      "group": "eyes",
+      "tags": [
+        "eye",
+        "iris",
+        "left"
+      ],
+      "note": "独立瞳孔/虹膜层，与眼白解耦运动",
+      "x": 374,
+      "y": 185,
+      "w": 31,
+      "h": 36,
+      "bytes": 1148
+    },
+    {
+      "index": 15,
+      "id": "lash_right",
+      "file": "15_lash_right.webp",
+      "zh": "右睫毛",
+      "en": "Right Lash",
+      "seethrough": "eyelash-r",
+      "group": "eyes",
+      "tags": [
+        "eye",
+        "lash",
+        "right"
+      ],
+      "note": "独立上下睫毛与眼线，驱动自然眨眼闭合",
+      "x": 260,
+      "y": 183,
+      "w": 56,
+      "h": 37,
+      "bytes": 1500
+    },
+    {
+      "index": 16,
+      "id": "lash_left",
+      "file": "16_lash_left.webp",
+      "zh": "左睫毛",
+      "en": "Left Lash",
+      "seethrough": "eyelash-l",
+      "group": "eyes",
+      "tags": [
+        "eye",
+        "lash",
+        "left"
+      ],
+      "note": "独立上下睫毛与眼线",
+      "x": 359,
+      "y": 178,
+      "w": 66,
+      "h": 36,
+      "bytes": 1714
+    },
+    {
+      "index": 17,
+      "id": "brow_right",
+      "file": "17_brow_right.webp",
+      "zh": "右眉",
+      "en": "Right Brow",
+      "seethrough": "eyebrow-r",
+      "group": "eyes",
+      "tags": [
+        "brow",
+        "right"
+      ],
+      "note": "已校正层级位于睫毛之上、刘海之下，驱动表情变化",
+      "x": 258,
+      "y": 164,
+      "w": 56,
+      "h": 12,
+      "bytes": 584
+    },
+    {
+      "index": 18,
+      "id": "brow_left",
+      "file": "18_brow_left.webp",
+      "zh": "左眉",
+      "en": "Left Brow",
+      "seethrough": "eyebrow-l",
+      "group": "eyes",
+      "tags": [
+        "brow",
+        "left"
+      ],
+      "note": "独立左眉图层",
+      "x": 356,
+      "y": 159,
+      "w": 62,
+      "h": 7,
+      "bytes": 632
+    },
+    {
+      "index": 19,
+      "id": "fringe",
+      "file": "19_fringe.webp",
+      "zh": "前发刘海",
+      "en": "Front Hair",
+      "seethrough": "front hair",
+      "group": "hair",
+      "tags": [
+        "hair",
+        "front"
+      ],
+      "note": "6px 安全膨胀重投影消除眉毛重影，顶部独立分束随风飘动",
+      "x": 193,
+      "y": 31,
+      "w": 261,
+      "h": 337,
+      "bytes": 26714
+    }
+  ]
+}

@@ -1,0 +1,1703 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OC to Live2D — 19-Layer PSD Interactive Explorer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M6 12l10-5 10 5-10 5-10-5zm0 6l10 5 10-5m-20 5l10 5 10-5' stroke='%23fff' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg-app: #090c16;
+    --bg-panel: rgba(15, 19, 34, 0.88);
+    --bg-card: rgba(24, 30, 52, 0.72);
+    --bg-hover: rgba(99, 102, 241, 0.16);
+    --border: rgba(255, 255, 255, 0.11);
+    --border-strong: rgba(129, 140, 248, 0.55);
+    --text: #eef2ff;
+    --text-muted: #94a3b8;
+    --accent: #818cf8;
+    --accent-strong: #6366f1;
+    --accent-warm: #f59e0b;
+    --group-hair: #a78bfa;
+    --group-eyes: #38bdf8;
+    --group-head: #fb7185;
+    --group-body: #34d399;
+    --scrollbar-thumb: rgba(148, 163, 184, 0.45);
+    --scrollbar-track: rgba(15, 23, 42, 0.4);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-app);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Custom scrollbars per Modern Web Guidance */
+  .scroller {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+  @supports not (scrollbar-color: auto) {
+    .scroller { scrollbar-width: auto; }
+    .scroller::-webkit-scrollbar { width: 8px; height: 8px; }
+    .scroller::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 999px; }
+    .scroller::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+  }
+
+  button, a, input {
+    font: inherit;
+    color: inherit;
+  }
+
+  button:focus-visible, a:focus-visible, input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* App shell */
+  .app {
+    display: grid;
+    grid-template-rows: 54px minmax(0, 1fr);
+    height: 100dvh;
+    width: 100vw;
+  }
+
+  /* Top header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 16px;
+    background: rgba(11, 15, 28, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    z-index: 40;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.28), rgba(236, 72, 153, 0.22));
+    border: 1px solid rgba(129, 140, 248, 0.42);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .brand-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .toolbar-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
+  }
+
+  .tb-btn, .nav-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-inline-size: 30px;
+    min-block-size: 30px;
+    padding: 0 11px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  @media (hover: hover) {
+    .tb-btn:hover, .nav-link:hover {
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text);
+    }
+  }
+
+  .tb-btn[aria-pressed="true"] {
+    background: rgba(99, 102, 241, 0.28);
+    border-color: rgba(129, 140, 248, 0.65);
+    color: #fff;
+  }
+
+  .nav-link.primary {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: var(--border);
+    color: var(--text);
+  }
+
+  .sep {
+    width: 1px;
+    height: 18px;
+    border-left: 1px solid var(--border);
+    margin: 0 2px;
+  }
+
+  /* Main workspace */
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 348px;
+    min-height: 0;
+    position: relative;
+  }
+
+  /* Stage panel (left) */
+  .stage-shell {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  /* Canvas surface themes */
+  .stage-shell[data-bg="checker"] {
+    background-color: #141826;
+    background-image:
+      linear-gradient(45deg, rgba(255,255,255,0.045) 25%, transparent 25%),
+      linear-gradient(-45deg, rgba(255,255,255,0.045) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.045) 75%),
+      linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.045) 75%);
+    background-size: 24px 24px;
+    background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+  }
+  .stage-shell[data-bg="studio"] {
+    background: radial-gradient(circle at 50% 42%, #1e2544 0%, #0b0e1a 72%);
+  }
+  .stage-shell[data-bg="light"] {
+    background-color: #e2e8f0;
+    background-image:
+      linear-gradient(45deg, rgba(15,23,42,0.06) 25%, transparent 25%),
+      linear-gradient(-45deg, rgba(15,23,42,0.06) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, rgba(15,23,42,0.06) 75%),
+      linear-gradient(-45deg, transparent 75%, rgba(15,23,42,0.06) 75%);
+    background-size: 24px 24px;
+    background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+  }
+
+  /* 3D / Peel viewport */
+  #stage-3d-wrap {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 1500px;
+    overflow: hidden;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+  #stage-3d-wrap.dragging { cursor: grabbing; }
+
+  #stack-pivot {
+    position: relative;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  /* Backplane guide frame showing full 753x1023 PSD artboard */
+  .artboard-frame {
+    position: absolute;
+    inset: 0;
+    border: 1px dashed rgba(148, 163, 184, 0.34);
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.16);
+    pointer-events: none;
+    transform-style: preserve-3d;
+  }
+  .stage-shell[data-bg="light"] .artboard-frame {
+    border-color: rgba(30, 41, 59, 0.3);
+    background: rgba(255, 255, 255, 0.25);
+  }
+  .artboard-label {
+    position: absolute;
+    left: 10px;
+    top: -24px;
+    font-size: 11px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: rgba(203, 213, 225, 0.72);
+    background: rgba(9, 12, 22, 0.65);
+    padding: 2px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  /* Individual 3D layer slice */
+  .psd-slice {
+    position: absolute;
+    transform-style: preserve-3d;
+    will-change: transform, opacity;
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .psd-slice {
+      transition: opacity 0.22s ease, filter 0.22s ease;
+    }
+  }
+
+  .psd-slice.hidden-layer {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  .psd-slice.dimmed {
+    opacity: 0.14;
+    filter: saturate(0.35);
+  }
+
+  .psd-slice img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    -webkit-user-drag: none;
+    image-rendering: auto;
+  }
+
+  .slice-outline {
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 4px;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .show-bounds .psd-slice .slice-outline {
+    opacity: 0.55;
+  }
+
+  .psd-slice.active .slice-outline,
+  .psd-slice.hovered .slice-outline {
+    opacity: 1 !important;
+    border: 1.5px solid var(--slice-color, var(--accent));
+    box-shadow: 0 0 18px color-mix(in srgb, var(--slice-color, #818cf8) 45%, transparent);
+    background: color-mix(in srgb, var(--slice-color, #818cf8) 7%, transparent);
+  }
+
+  .slice-tag {
+    position: absolute;
+    top: -22px;
+    left: 0;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: rgba(9, 12, 22, 0.88);
+    border: 1px solid var(--slice-color, var(--accent));
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateZ(2px);
+  }
+
+  .psd-slice.active .slice-tag,
+  .psd-slice.hovered .slice-tag {
+    opacity: 1;
+  }
+
+  /* Grid Contact Sheet view */
+  #stage-grid-wrap {
+    flex: 1;
+    overflow-y: auto;
+    padding: 58px 22px 48px;
+    display: none;
+  }
+
+  .grid-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .grid-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .chip-btn {
+    min-block-size: 28px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(15, 19, 34, 0.72);
+    color: var(--text-muted);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .chip-btn[aria-pressed="true"] {
+    background: rgba(99, 102, 241, 0.28);
+    border-color: var(--border-strong);
+    color: #fff;
+  }
+
+  .parts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 14px;
+  }
+
+  .part-card {
+    display: flex;
+    flex-direction: column;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: rgba(15, 19, 34, 0.86);
+    overflow: hidden;
+    cursor: pointer;
+    text-align: left;
+  }
+  @media (hover: hover) {
+    .part-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+  }
+  .part-card.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  .part-thumb {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    background-color: #161b2c;
+    background-image:
+      linear-gradient(45deg, rgba(255,255,255,0.06) 25%, transparent 25%),
+      linear-gradient(-45deg, rgba(255,255,255,0.06) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.06) 75%),
+      linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.06) 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  }
+  .part-thumb img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+  }
+  .part-index-pill {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    font-size: 10px;
+    font-weight: 700;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(9, 12, 22, 0.82);
+    border: 1px solid var(--border);
+  }
+  .part-group-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    flex: none;
+  }
+  .part-meta {
+    padding: 10px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .part-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .part-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  /* Floating Stage Overlays */
+  .stage-badge-top {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(11, 15, 28, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: #dbeafe;
+    z-index: 15;
+    pointer-events: none;
+  }
+
+  .bg-switcher {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    display: flex;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 999px;
+    background: rgba(11, 15, 28, 0.76);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    z-index: 15;
+  }
+  .bg-switcher button {
+    min-block-size: 26px;
+    padding: 0 9px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .bg-switcher button[aria-pressed="true"] {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.24);
+    color: #fff;
+  }
+
+  /* Floating Bottom Controls */
+  .stage-dock {
+    position: absolute;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 7px;
+    max-width: calc(100% - 24px);
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: rgba(12, 16, 30, 0.86);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+    z-index: 20;
+  }
+
+  .slider-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .slider-box input[type="range"] {
+    width: 118px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .slider-val {
+    min-width: 40px;
+    text-align: right;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    color: #c7d2fe;
+  }
+
+  .dock-btn {
+    min-block-size: 28px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  @media (hover: hover) {
+    .dock-btn:hover { background: rgba(255, 255, 255, 0.14); }
+  }
+  .dock-btn.accent {
+    background: rgba(99, 102, 241, 0.34);
+    border-color: rgba(129, 140, 248, 0.65);
+  }
+  .dock-btn[aria-pressed="true"] {
+    background: rgba(99, 102, 241, 0.34);
+    border-color: rgba(129, 140, 248, 0.65);
+  }
+
+  /* Peel Callout Pill */
+  #peel-callout {
+    position: absolute;
+    bottom: 76px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 7px 14px;
+    border-radius: 10px;
+    background: rgba(12, 16, 30, 0.88);
+    border: 1px solid var(--border-strong);
+    font-size: 12px;
+    color: #eef2ff;
+    max-width: min(560px, calc(100% - 32px));
+    text-align: center;
+    z-index: 19;
+    display: none;
+  }
+
+  /* Right Photoshop-style Sidebar */
+  .sidebar {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    background: var(--bg-panel);
+    border-left: 1px solid var(--border);
+    min-height: 0;
+    z-index: 25;
+  }
+
+  .side-head {
+    padding: 12px 14px 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .side-head h2 {
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .count-badge {
+    font-size: 11px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(99, 102, 241, 0.22);
+    color: #c7d2fe;
+  }
+
+  /* Quick Inpaint Inspection Presets */
+  .preset-bar {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .preset-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+  }
+  .preset-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .preset-btn {
+    min-block-size: 28px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    color: #dbeafe;
+    font-size: 11px;
+    cursor: pointer;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  @media (hover: hover) {
+    .preset-btn:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+  }
+  .preset-btn[aria-pressed="true"] {
+    background: rgba(99, 102, 241, 0.28);
+    border-color: var(--border-strong);
+    color: #fff;
+  }
+
+  /* Layer stack list */
+  .layer-list {
+    overflow-y: auto;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .layer-row {
+    display: grid;
+    grid-template-columns: 26px 24px 34px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 7px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .layer-row:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+  }
+  .layer-row.selected {
+    background: rgba(99, 102, 241, 0.22);
+    border-color: rgba(129, 140, 248, 0.52);
+  }
+  .layer-row.is-hidden {
+    opacity: 0.45;
+  }
+
+  .icon-mini {
+    min-inline-size: 24px;
+    min-block-size: 24px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .icon-mini:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+  }
+  .icon-mini[aria-pressed="true"].eye-btn { color: #e2e8f0; }
+  .icon-mini[aria-pressed="true"].solo-btn {
+    background: rgba(245, 158, 11, 0.28);
+    border-color: rgba(245, 158, 11, 0.7);
+    color: #fde68a;
+    font-weight: 700;
+  }
+
+  .row-thumb {
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px;
+    background-color: #161b2c;
+    background-image:
+      linear-gradient(45deg, rgba(255,255,255,0.08) 25%, transparent 25%),
+      linear-gradient(-45deg, rgba(255,255,255,0.08) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.08) 75%),
+      linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.08) 75%);
+    background-size: 10px 10px;
+    background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+    overflow: hidden;
+  }
+  .row-thumb img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  .row-info {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .row-name {
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .row-sub {
+    font-size: 10px;
+    color: var(--text-muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .row-z {
+    font-size: 10px;
+    color: var(--text-muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  /* Inspector footer card */
+  .inspector-card {
+    padding: 11px 13px;
+    border-top: 1px solid var(--border);
+    background: rgba(10, 13, 24, 0.92);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .insp-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .insp-title {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .insp-dim {
+    font-size: 11px;
+    color: #c7d2fe;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .insp-note {
+    font-size: 11.5px;
+    line-height: 1.48;
+    color: #cbd5e1;
+  }
+  .insp-stats {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: var(--text-muted);
+    padding-top: 4px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  /* Live region for screen readers */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Responsive mobile layout */
+  @media (max-width: 900px) {
+    .brand-sub { display: none; }
+    .workspace {
+      grid-template-columns: 1fr;
+      grid-template-rows: minmax(52vh, 1fr) minmax(240px, 40vh);
+    }
+    .sidebar {
+      border-left: none;
+      border-top: 1px solid var(--border);
+    }
+    .slider-box input[type="range"] { width: 100px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">🧱 PSD 分层拆解视图</span>
+      <span class="brand-sub">单图 → 本地 See-through NF4 + 安全膨胀重投影 · 19 层真透明部件</span>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="toolbar-group" role="toolbar" focusgroup="toolbar wrap" aria-label="展示模式切换" id="mode-toolbar">
+        <button type="button" class="tb-btn" data-mode="explode" aria-pressed="true">3D 爆炸视图</button>
+        <button type="button" class="tb-btn" data-mode="peel" aria-pressed="false">逐层装配切片</button>
+        <button type="button" class="tb-btn" data-mode="grid" aria-pressed="false">平铺零件表</button>
+      </div>
+      <span class="sep" aria-hidden="true"></span>
+      <a class="nav-link primary" href="./index.html">✨ Live2D 动态壁纸</a>
+      <a class="nav-link" href="https://github.com/Rainfall66/oc-to-live2d" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="stage-shell" id="stage-shell" data-bg="checker" aria-label="人物分层画布">
+      <div class="stage-badge-top" id="stage-hint">左键拖拽 3D 旋转 · 滚轮缩放 · 悬停或点击图层透视隐藏补绘区</div>
+
+      <div class="bg-switcher" role="group" aria-label="画布底纹切换">
+        <button type="button" data-bg-btn="checker" aria-pressed="true">透明棋盘</button>
+        <button type="button" data-bg-btn="studio" aria-pressed="false">暗夜</button>
+        <button type="button" data-bg-btn="light" aria-pressed="false">浅纸</button>
+      </div>
+
+      <!-- 3D Exploded / Peel Interactive Stage -->
+      <div id="stage-3d-wrap" class="show-bounds">
+        <div id="stack-pivot">
+          <div class="artboard-frame" id="artboard-frame">
+            <span class="artboard-label">twilight_girl.psd · 753×1023 RGBA · 19 Layers</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grid Contact Sheet Stage -->
+      <div id="stage-grid-wrap" class="scroller">
+        <div class="grid-header">
+          <div class="grid-filter-row" role="group" aria-label="按部位筛选零件">
+            <button type="button" class="chip-btn" data-group-filter="all" aria-pressed="true">全部 19 层</button>
+            <button type="button" class="chip-btn" data-group-filter="hair" aria-pressed="false">头发 (2)</button>
+            <button type="button" class="chip-btn" data-group-filter="eyes" aria-pressed="false">眉眼五官 (8)</button>
+            <button type="button" class="chip-btn" data-group-filter="head" aria-pressed="false">脸部与颈耳 (4)</button>
+            <button type="button" class="chip-btn" data-group-filter="body" aria-pressed="false">服装与四肢 (5)</button>
+          </div>
+          <span style="font-size:12px;color:var(--text-muted);">点击任意零件卡片可在 3D 视图中独奏聚焦</span>
+        </div>
+        <div class="parts-grid" id="parts-grid"></div>
+      </div>
+
+      <div id="peel-callout"></div>
+
+      <!-- Bottom Control Dock (3D Explode Controls) -->
+      <div class="stage-dock" id="dock-explode">
+        <label class="slider-box">
+          <span>爆炸间距</span>
+          <input type="range" id="explode-slider" min="0" max="100" value="66">
+          <span class="slider-val" id="explode-val">66%</span>
+        </label>
+        <span class="sep" aria-hidden="true"></span>
+        <button type="button" class="dock-btn accent" id="btn-play-assemble">▶ 逐层装配</button>
+        <button type="button" class="dock-btn" id="btn-view-iso">等轴测 3D</button>
+        <button type="button" class="dock-btn" id="btn-view-front">正面合拢</button>
+        <button type="button" class="dock-btn" id="btn-view-side">右侧剖视</button>
+        <button type="button" class="dock-btn" id="btn-toggle-bounds" aria-pressed="true">层框</button>
+      </div>
+
+      <!-- Bottom Control Dock (Peel Mode Controls) -->
+      <div class="stage-dock" id="dock-peel" style="display:none;">
+        <button type="button" class="dock-btn accent" id="btn-peel-play">▶ 自动播放</button>
+        <label class="slider-box">
+          <span>堆叠层数</span>
+          <input type="range" id="peel-slider" min="1" max="19" value="19">
+          <span class="slider-val" id="peel-val">19 / 19</span>
+        </label>
+        <button type="button" class="dock-btn" id="btn-peel-prev">上一层</button>
+        <button type="button" class="dock-btn" id="btn-peel-next">下一层</button>
+      </div>
+    </section>
+
+    <!-- Right Photoshop-style Layer Stack Inspector -->
+    <aside class="sidebar" aria-label="PSD 图层管理器">
+      <div class="side-head">
+        <h2>图层堆栈 <span class="count-badge" id="visible-count">19 / 19</span></h2>
+        <button type="button" class="dock-btn" id="btn-reset-vis" style="min-block-size:24px;padding:0 8px;font-size:11px;">全部显示</button>
+      </div>
+
+      <div class="preset-bar">
+        <div class="preset-label">
+          <span>一键透视 AI 补绘区域</span>
+          <span>悬停图层高亮</span>
+        </div>
+        <div class="preset-grid">
+          <button type="button" class="preset-btn" data-preset="all" aria-pressed="true">✨ 完整 19 层</button>
+          <button type="button" class="preset-btn" data-preset="no-fringe" aria-pressed="false">👀 掀开刘海看额头</button>
+          <button type="button" class="preset-btn" data-preset="back-hair" aria-pressed="false">💇 透视后发补全</button>
+          <button type="button" class="preset-btn" data-preset="face-eyes" aria-pressed="false">👁️ 仅看五官拆件</button>
+        </div>
+      </div>
+
+      <div class="layer-list scroller" id="layer-list" role="list"></div>
+
+      <div class="inspector-card" id="inspector-card">
+        <div class="insp-top">
+          <span class="insp-title" id="insp-title">#19 前发刘海 · Front Hair</span>
+          <span class="insp-dim" id="insp-dim">261×337 px</span>
+        </div>
+        <p class="insp-note" id="insp-note">6px 安全膨胀重投影消除眉毛重影，顶部独立分束随风飘动。</p>
+        <div class="insp-stats">
+          <span>原生像素重投影 IoU 98.0%</span>
+          <span id="insp-meta-right">See-through: front hair</span>
+        </div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<p class="sr-only" role="status" id="a11y-status"></p>
+
+<script type="module">
+const GROUP_COLOR = {
+  hair: "var(--group-hair)",
+  eyes: "var(--group-eyes)",
+  head: "var(--group-head)",
+  body: "var(--group-body)",
+};
+
+// Symmetric anatomical 3D depth planes so left/right pairs float cleanly together
+const DEPTH_PLANE = {
+  back: 0.0,
+  arm_right: 1.4,
+  arm_left: 1.4,
+  legs: 1.9,
+  skirt: 2.7,
+  torso: 3.6,
+  neck: 4.5,
+  ear_right: 5.2,
+  ear_left: 5.2,
+  face: 6.1,
+  white_right: 7.2,
+  white_left: 7.2,
+  iris_right: 8.1,
+  iris_left: 8.1,
+  lash_right: 9.0,
+  lash_left: 9.0,
+  brow_right: 9.9,
+  brow_left: 9.9,
+  fringe: 11.2,
+};
+
+const state = {
+  manifest: null,
+  layers: [],
+  mode: "explode", // explode | peel | grid
+  visible: new Set(),
+  soloId: null,
+  selectedId: "fringe",
+  hoveredId: null,
+  explode: 66,
+  targetExplode: 66,
+  rotY: -34,
+  rotX: 11,
+  targetRotY: -34,
+  targetRotX: 11,
+  zoom: 1.0,
+  targetZoom: 1.0,
+  peelCount: 19,
+  gridFilter: "all",
+  showBounds: true,
+  assembleTimer: null,
+  peelTimer: null,
+};
+
+const stageShell = document.getElementById("stage-shell");
+const stage3dWrap = document.getElementById("stage-3d-wrap");
+const stageGridWrap = document.getElementById("stage-grid-wrap");
+const stackPivot = document.getElementById("stack-pivot");
+const artboardFrame = document.getElementById("artboard-frame");
+const layerListEl = document.getElementById("layer-list");
+const partsGridEl = document.getElementById("parts-grid");
+const visibleCountEl = document.getElementById("visible-count");
+const stageHintEl = document.getElementById("stage-hint");
+const peelCalloutEl = document.getElementById("peel-callout");
+const dockExplode = document.getElementById("dock-explode");
+const dockPeel = document.getElementById("dock-peel");
+const explodeSlider = document.getElementById("explode-slider");
+const explodeVal = document.getElementById("explode-val");
+const peelSlider = document.getElementById("peel-slider");
+const peelVal = document.getElementById("peel-val");
+const a11yStatus = document.getElementById("a11y-status");
+
+const inspTitle = document.getElementById("insp-title");
+const inspDim = document.getElementById("insp-dim");
+const inspNote = document.getElementById("insp-note");
+const inspMetaRight = document.getElementById("insp-meta-right");
+
+const sliceMap = new Map();
+const rowMap = new Map();
+
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Roving tabindex fallback for toolbar when native focusgroup is unsupported
+const modeToolbar = document.getElementById("mode-toolbar");
+if (modeToolbar && !("focusGroup" in HTMLElement.prototype)) {
+  const btns = [...modeToolbar.querySelectorAll("button")];
+  btns.forEach((b, i) => (b.tabIndex = i === 0 ? 0 : -1));
+  modeToolbar.addEventListener("focusin", ({ target }) => {
+    if (btns.includes(target)) btns.forEach((b) => (b.tabIndex = b === target ? 0 : -1));
+  });
+  modeToolbar.addEventListener("keydown", (e) => {
+    const idx = btns.indexOf(document.activeElement);
+    if (idx < 0) return;
+    let next = -1;
+    if (e.key === "ArrowRight") next = (idx + 1) % btns.length;
+    else if (e.key === "ArrowLeft") next = (idx - 1 + btns.length) % btns.length;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = btns.length - 1;
+    if (next >= 0) {
+      e.preventDefault();
+      btns[next].focus();
+    }
+  });
+}
+
+function fitPivotSize() {
+  if (!state.manifest) return;
+  const rect = stage3dWrap.getBoundingClientRect();
+  const aspect = state.manifest.canvasWidth / state.manifest.canvasHeight;
+  const maxH = Math.max(260, rect.height - 155);
+  const maxW = Math.max(220, rect.width - 140);
+  let h = maxH;
+  let w = h * aspect;
+  if (w > maxW) {
+    w = maxW;
+    h = w / aspect;
+  }
+  stackPivot.style.width = `${Math.round(w)}px`;
+  stackPivot.style.height = `${Math.round(h)}px`;
+}
+
+function isLayerVisible(layer) {
+  if (state.mode === "peel") {
+    return layer.index <= state.peelCount;
+  }
+  if (state.soloId) return layer.id === state.soloId;
+  return state.visible.has(layer.id);
+}
+
+function updateInspector(layer) {
+  if (!layer) return;
+  inspTitle.textContent = `#${String(layer.index).padStart(2, "0")} ${layer.zh} · ${layer.en}`;
+  inspDim.textContent = `${layer.w}×${layer.h} px`;
+  inspNote.textContent = layer.note;
+  inspMetaRight.textContent = `See-through: ${layer.seethrough} · ${(layer.bytes / 1024).toFixed(1)} KB`;
+}
+
+function syncUI() {
+  const focusId = state.hoveredId;
+  let visCount = 0;
+
+  for (const layer of state.layers) {
+    const vis = isLayerVisible(layer);
+    if (vis) visCount++;
+    const slice = sliceMap.get(layer.id);
+    if (slice) {
+      slice.classList.toggle("hidden-layer", !vis);
+      slice.classList.toggle("active", layer.id === state.selectedId);
+      slice.classList.toggle("hovered", layer.id === state.hoveredId);
+      slice.classList.toggle("dimmed", Boolean(focusId && focusId !== layer.id && vis));
+    }
+    const row = rowMap.get(layer.id);
+    if (row) {
+      row.classList.toggle("selected", layer.id === state.selectedId);
+      row.classList.toggle("is-hidden", !vis);
+      const eye = row.querySelector(".eye-btn");
+      const solo = row.querySelector(".solo-btn");
+      if (eye) {
+        eye.setAttribute("aria-pressed", String(state.visible.has(layer.id)));
+        eye.textContent = state.visible.has(layer.id) ? "👁" : "–";
+      }
+      if (solo) {
+        solo.setAttribute("aria-pressed", String(state.soloId === layer.id));
+      }
+    }
+  }
+
+  visibleCountEl.textContent = `${visCount} / ${state.layers.length}`;
+
+  // Sync Peel callout
+  if (state.mode === "peel") {
+    const topLayer = state.layers[state.peelCount - 1];
+    peelCalloutEl.style.display = "block";
+    if (topLayer) {
+      peelCalloutEl.innerHTML = `<strong>第 ${topLayer.index} / ${state.layers.length} 层：${topLayer.zh}（${topLayer.seethrough}）</strong> — ${topLayer.note}`;
+      updateInspector(topLayer);
+    }
+  } else {
+    peelCalloutEl.style.display = "none";
+    const sel = state.layers.find((l) => l.id === (state.hoveredId || state.selectedId));
+    if (sel) updateInspector(sel);
+  }
+
+  // Sync grid card active state
+  partsGridEl.querySelectorAll(".part-card").forEach((c) => {
+    c.classList.toggle("selected", c.dataset.id === state.selectedId);
+  });
+}
+
+function updateTransforms() {
+  const ease = reducedMotion ? 1 : 0.14;
+  state.rotY += (state.targetRotY - state.rotY) * ease;
+  state.rotX += (state.targetRotX - state.rotX) * ease;
+  state.zoom += (state.targetZoom - state.zoom) * ease;
+  state.explode += (state.targetExplode - state.explode) * ease;
+
+  stackPivot.style.transform = `scale(${state.zoom.toFixed(4)}) rotateX(${state.rotX.toFixed(2)}deg) rotateY(${state.rotY.toFixed(2)}deg)`;
+
+  const spreadPx = state.mode === "peel" ? 0 : (state.explode / 100) * 32;
+  const centerPlane = 5.6;
+
+  artboardFrame.style.transform = `translateZ(${((-0.6 - centerPlane) * spreadPx - 4).toFixed(2)}px)`;
+  artboardFrame.style.opacity = spreadPx > 1.5 ? "1" : "0.35";
+
+  for (const layer of state.layers) {
+    const slice = sliceMap.get(layer.id);
+    if (!slice) continue;
+    const plane = DEPTH_PLANE[layer.id] ?? (layer.index * 0.6);
+    const hoverLift = (state.hoveredId === layer.id && spreadPx > 2) ? 16 : 0;
+    const z = (plane - centerPlane) * spreadPx + hoverLift;
+    slice.style.transform = `translateZ(${z.toFixed(2)}px)`;
+  }
+
+  requestAnimationFrame(updateTransforms);
+}
+
+function stopAnimations() {
+  if (state.assembleTimer) {
+    clearInterval(state.assembleTimer);
+    state.assembleTimer = null;
+    document.getElementById("btn-play-assemble").textContent = "▶ 逐层装配";
+  }
+  if (state.peelTimer) {
+    clearInterval(state.peelTimer);
+    state.peelTimer = null;
+    document.getElementById("btn-peel-play").textContent = "▶ 自动播放";
+  }
+}
+
+function setMode(mode) {
+  stopAnimations();
+  state.mode = mode;
+
+  document.querySelectorAll("#mode-toolbar button").forEach((b) => {
+    b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+  });
+
+  const isGrid = mode === "grid";
+  stage3dWrap.style.display = isGrid ? "none" : "flex";
+  stageGridWrap.style.display = isGrid ? "block" : "none";
+  dockExplode.style.display = mode === "explode" ? "flex" : "none";
+  dockPeel.style.display = mode === "peel" ? "flex" : "none";
+
+  if (mode === "explode") {
+    stageHintEl.textContent = "左键拖拽 3D 旋转 · 滚轮缩放 · 悬停或点击图层透视隐藏补绘区";
+    stageHintEl.style.display = "flex";
+    if (Math.abs(state.targetRotY) < 2 && state.targetExplode < 10) {
+      state.targetRotY = -34;
+      state.targetRotX = 11;
+      state.targetExplode = 66;
+      explodeSlider.value = "66";
+      explodeVal.textContent = "66%";
+    }
+  } else if (mode === "peel") {
+    stageHintEl.textContent = "拖动下方进度条，从后发到前发逐层观察 AI 语义拆层与透视补绘";
+    stageHintEl.style.display = "flex";
+    state.targetRotY = 0;
+    state.targetRotX = 0;
+    state.targetZoom = 1.02;
+  } else {
+    stageHintEl.style.display = "none";
+  }
+
+  syncUI();
+  fitPivotSize();
+}
+
+function applyPreset(name) {
+  stopAnimations();
+  state.soloId = null;
+  state.visible.clear();
+
+  if (name === "all") {
+    state.layers.forEach((l) => state.visible.add(l.id));
+  } else if (name === "no-fringe") {
+    state.layers.forEach((l) => { if (l.id !== "fringe") state.visible.add(l.id); });
+    state.selectedId = "face";
+    if (state.mode === "explode") {
+      state.targetRotY = -12;
+      state.targetRotX = 4;
+      state.targetExplode = 22;
+      explodeSlider.value = "22";
+      explodeVal.textContent = "22%";
+    }
+  } else if (name === "back-hair") {
+    state.visible.add("back");
+    state.selectedId = "back";
+    if (state.mode === "explode") {
+      state.targetRotY = 0;
+      state.targetRotX = 0;
+      state.targetExplode = 0;
+      explodeSlider.value = "0";
+      explodeVal.textContent = "0%";
+    }
+  } else if (name === "face-eyes") {
+    state.layers.forEach((l) => {
+      if (l.group === "eyes" || l.group === "head") state.visible.add(l.id);
+    });
+    state.selectedId = "iris_right";
+    if (state.mode === "explode") {
+      state.targetRotY = -36;
+      state.targetRotX = 8;
+      state.targetExplode = 82;
+      state.targetZoom = 1.38;
+      explodeSlider.value = "82";
+      explodeVal.textContent = "82%";
+    }
+  }
+
+  document.querySelectorAll("[data-preset]").forEach((b) => {
+    b.setAttribute("aria-pressed", String(b.dataset.preset === name));
+  });
+  if (state.mode !== "explode") setMode("explode");
+  if (name === "all") {
+    state.targetZoom = 1.0;
+  }
+  syncUI();
+  a11yStatus.textContent = `已切换预设视图：${name}`;
+}
+
+function renderGrid() {
+  partsGridEl.innerHTML = "";
+  const list = [...state.layers].reverse().filter((l) => state.gridFilter === "all" || l.group === state.gridFilter);
+  for (const layer of list) {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "part-card";
+    card.dataset.id = layer.id;
+    card.innerHTML = `
+      <div class="part-thumb">
+        <span class="part-index-pill">#${String(layer.index).padStart(2, "0")}</span>
+        <img src="./layers/${layer.file}" alt="${layer.zh} (${layer.en})" loading="lazy" decoding="async">
+      </div>
+      <div class="part-meta">
+        <div class="part-title">
+          <span class="part-group-dot" style="background:${GROUP_COLOR[layer.group] || '#818cf8'}"></span>
+          <span>${layer.zh}</span>
+        </div>
+        <div class="part-sub">
+          <span>${layer.seethrough}</span>
+          <span>${layer.w}×${layer.h}</span>
+        </div>
+      </div>
+    `;
+    card.addEventListener("click", () => {
+      state.selectedId = layer.id;
+      state.soloId = layer.id;
+      setMode("explode");
+      state.targetRotY = -20;
+      state.targetRotX = 8;
+      state.targetZoom = layer.group === "eyes" ? 1.55 : 1.08;
+      syncUI();
+    });
+    partsGridEl.appendChild(card);
+  }
+}
+
+async function init() {
+  const res = await fetch("./layers/manifest.json");
+  const manifest = await res.json();
+  state.manifest = manifest;
+  state.layers = manifest.layers;
+  state.layers.forEach((l) => state.visible.add(l.id));
+  state.peelCount = state.layers.length;
+  peelSlider.max = String(state.layers.length);
+  peelSlider.value = String(state.layers.length);
+  peelVal.textContent = `${state.layers.length} / ${state.layers.length}`;
+
+  // Build 3D slices (back to front)
+  for (const layer of state.layers) {
+    const slice = document.createElement("div");
+    slice.className = "psd-slice";
+    slice.dataset.id = layer.id;
+    slice.style.left = `${(layer.x / manifest.canvasWidth) * 100}%`;
+    slice.style.top = `${(layer.y / manifest.canvasHeight) * 100}%`;
+    slice.style.width = `${(layer.w / manifest.canvasWidth) * 100}%`;
+    slice.style.height = `${(layer.h / manifest.canvasHeight) * 100}%`;
+    slice.style.setProperty("--slice-color", GROUP_COLOR[layer.group] || "#818cf8");
+
+    const img = document.createElement("img");
+    img.src = `./layers/${layer.file}`;
+    img.alt = `${layer.zh} (${layer.en})`;
+    img.decoding = "async";
+
+    const outline = document.createElement("div");
+    outline.className = "slice-outline";
+
+    const tag = document.createElement("div");
+    tag.className = "slice-tag";
+    tag.textContent = `#${String(layer.index).padStart(2, "0")} ${layer.zh}`;
+
+    slice.append(img, outline, tag);
+
+    slice.addEventListener("pointerenter", () => {
+      if (isDragging) return;
+      state.hoveredId = layer.id;
+      syncUI();
+    });
+    slice.addEventListener("pointerleave", () => {
+      if (state.hoveredId === layer.id) {
+        state.hoveredId = null;
+        syncUI();
+      }
+    });
+    slice.addEventListener("click", (e) => {
+      if (dragMoved) return;
+      e.stopPropagation();
+      state.selectedId = layer.id;
+      syncUI();
+      const row = rowMap.get(layer.id);
+      if (row) row.scrollIntoView({ block: "nearest", behavior: reducedMotion ? "auto" : "smooth" });
+    });
+
+    stackPivot.appendChild(slice);
+    sliceMap.set(layer.id, slice);
+  }
+
+  // Build Photoshop-style Layer List (top layer #19 down to bottom #01)
+  for (const layer of [...state.layers].reverse()) {
+    const row = document.createElement("div");
+    row.className = "layer-row";
+    row.role = "listitem";
+    row.dataset.id = layer.id;
+
+    const eyeBtn = document.createElement("button");
+    eyeBtn.type = "button";
+    eyeBtn.className = "icon-mini eye-btn";
+    eyeBtn.title = "显示/隐藏此图层";
+    eyeBtn.setAttribute("aria-label", `显示或隐藏 ${layer.zh}`);
+    eyeBtn.setAttribute("aria-pressed", "true");
+    eyeBtn.textContent = "👁";
+    eyeBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      state.soloId = null;
+      if (state.visible.has(layer.id)) state.visible.delete(layer.id);
+      else state.visible.add(layer.id);
+      document.querySelectorAll("[data-preset]").forEach((b) => b.setAttribute("aria-pressed", "false"));
+      if (state.mode === "peel") setMode("explode");
+      syncUI();
+    });
+
+    const soloBtn = document.createElement("button");
+    soloBtn.type = "button";
+    soloBtn.className = "icon-mini solo-btn";
+    soloBtn.title = "仅独奏此图层 (Solo)";
+    soloBtn.setAttribute("aria-label", `独奏 ${layer.zh}`);
+    soloBtn.setAttribute("aria-pressed", "false");
+    soloBtn.textContent = "S";
+    soloBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      state.soloId = state.soloId === layer.id ? null : layer.id;
+      state.selectedId = layer.id;
+      document.querySelectorAll("[data-preset]").forEach((b) => b.setAttribute("aria-pressed", "false"));
+      if (state.mode === "peel") setMode("explode");
+      syncUI();
+    });
+
+    const thumb = document.createElement("div");
+    thumb.className = "row-thumb";
+    thumb.innerHTML = `<img src="./layers/${layer.file}" alt="" loading="lazy">`;
+
+    const info = document.createElement("div");
+    info.className = "row-info";
+    info.innerHTML = `
+      <div class="row-name">
+        <span class="part-group-dot" style="background:${GROUP_COLOR[layer.group] || '#818cf8'}"></span>
+        <span>${layer.zh}</span>
+      </div>
+      <div class="row-sub">${layer.seethrough} · ${layer.w}×${layer.h}</div>
+    `;
+
+    const zSpan = document.createElement("span");
+    zSpan.className = "row-z";
+    zSpan.textContent = `#${String(layer.index).padStart(2, "0")}`;
+
+    row.append(eyeBtn, soloBtn, thumb, info, zSpan);
+
+    row.addEventListener("pointerenter", () => {
+      state.hoveredId = layer.id;
+      syncUI();
+    });
+    row.addEventListener("pointerleave", () => {
+      if (state.hoveredId === layer.id) {
+        state.hoveredId = null;
+        syncUI();
+      }
+    });
+    row.addEventListener("click", () => {
+      state.selectedId = layer.id;
+      if (state.mode === "peel") {
+        state.peelCount = layer.index;
+        peelSlider.value = String(layer.index);
+        peelVal.textContent = `${layer.index} / ${state.layers.length}`;
+      }
+      syncUI();
+    });
+
+    layerListEl.appendChild(row);
+    rowMap.set(layer.id, row);
+  }
+
+  renderGrid();
+  fitPivotSize();
+  syncUI();
+
+  // Gentle intro explode animation (0 -> 66%) if motion allowed
+  if (!reducedMotion) {
+    state.explode = 0;
+    state.rotY = 0;
+    state.rotX = 0;
+    state.targetExplode = 66;
+    state.targetRotY = -34;
+    state.targetRotX = 11;
+  }
+
+  requestAnimationFrame(updateTransforms);
+}
+
+// Orbit drag & wheel zoom
+let isDragging = false;
+let dragMoved = false;
+let startX = 0;
+let startY = 0;
+let startRotY = 0;
+let startRotX = 0;
+
+stage3dWrap.addEventListener("pointerdown", (e) => {
+  if (e.button !== 0) return;
+  isDragging = true;
+  dragMoved = false;
+  startX = e.clientX;
+  startY = e.clientY;
+  startRotY = state.targetRotY;
+  startRotX = state.targetRotX;
+  stage3dWrap.classList.add("dragging");
+  stage3dWrap.setPointerCapture(e.pointerId);
+});
+
+stage3dWrap.addEventListener("pointermove", (e) => {
+  if (!isDragging) return;
+  const dx = e.clientX - startX;
+  const dy = e.clientY - startY;
+  if (Math.hypot(dx, dy) > 4) dragMoved = true;
+  state.targetRotY = Math.max(-82, Math.min(82, startRotY + dx * 0.34));
+  state.targetRotX = Math.max(-45, Math.min(45, startRotX - dy * 0.28));
+});
+
+stage3dWrap.addEventListener("pointerup", () => {
+  isDragging = false;
+  stage3dWrap.classList.remove("dragging");
+});
+stage3dWrap.addEventListener("pointercancel", () => {
+  isDragging = false;
+  stage3dWrap.classList.remove("dragging");
+});
+
+stage3dWrap.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  const delta = -Math.sign(e.deltaY) * 0.12;
+  state.targetZoom = Math.max(0.55, Math.min(2.4, state.targetZoom + delta));
+}, { passive: false });
+
+// Toolbar & Controls Wiring
+document.querySelectorAll("#mode-toolbar button").forEach((b) => {
+  b.addEventListener("click", () => setMode(b.dataset.mode));
+});
+
+document.querySelectorAll("[data-bg-btn]").forEach((b) => {
+  b.addEventListener("click", () => {
+    stageShell.dataset.bg = b.dataset.bgBtn;
+    document.querySelectorAll("[data-bg-btn]").forEach((x) => {
+      x.setAttribute("aria-pressed", String(x === b));
+    });
+  });
+});
+
+document.querySelectorAll("[data-preset]").forEach((b) => {
+  b.addEventListener("click", () => applyPreset(b.dataset.preset));
+});
+
+document.getElementById("btn-reset-vis").addEventListener("click", () => applyPreset("all"));
+
+explodeSlider.addEventListener("input", () => {
+  stopAnimations();
+  const v = Number(explodeSlider.value);
+  state.targetExplode = v;
+  explodeVal.textContent = `${v}%`;
+});
+
+document.getElementById("btn-view-iso").addEventListener("click", () => {
+  stopAnimations();
+  state.targetRotY = -34;
+  state.targetRotX = 11;
+  state.targetZoom = 1.0;
+  state.targetExplode = 66;
+  explodeSlider.value = "66";
+  explodeVal.textContent = "66%";
+});
+
+document.getElementById("btn-view-front").addEventListener("click", () => {
+  stopAnimations();
+  state.targetRotY = 0;
+  state.targetRotX = 0;
+  state.targetZoom = 1.0;
+  state.targetExplode = 0;
+  explodeSlider.value = "0";
+  explodeVal.textContent = "0%";
+});
+
+document.getElementById("btn-view-side").addEventListener("click", () => {
+  stopAnimations();
+  state.targetRotY = 46;
+  state.targetRotX = 9;
+  state.targetZoom = 0.96;
+  state.targetExplode = 86;
+  explodeSlider.value = "86";
+  explodeVal.textContent = "86%";
+});
+
+const btnBounds = document.getElementById("btn-toggle-bounds");
+btnBounds.addEventListener("click", () => {
+  state.showBounds = !state.showBounds;
+  stage3dWrap.classList.toggle("show-bounds", state.showBounds);
+  btnBounds.setAttribute("aria-pressed", String(state.showBounds));
+});
+
+// Auto-assemble animation in 3D Explode mode
+document.getElementById("btn-play-assemble").addEventListener("click", (e) => {
+  if (state.assembleTimer) {
+    stopAnimations();
+    applyPreset("all");
+    return;
+  }
+  stopAnimations();
+  state.soloId = null;
+  state.visible.clear();
+  state.targetRotY = -32;
+  state.targetRotX = 10;
+  state.targetExplode = 68;
+  explodeSlider.value = "68";
+  explodeVal.textContent = "68%";
+  e.currentTarget.textContent = "⏹ 停止演示";
+
+  let step = 0;
+  syncUI();
+  state.assembleTimer = setInterval(() => {
+    if (step < state.layers.length) {
+      const layer = state.layers[step];
+      state.visible.add(layer.id);
+      state.selectedId = layer.id;
+      syncUI();
+      step++;
+    } else {
+      // Smoothly collapse into final composite after all 19 layers appear
+      state.targetExplode = 0;
+      state.targetRotY = 0;
+      state.targetRotX = 0;
+      explodeSlider.value = "0";
+      explodeVal.textContent = "0%";
+      stopAnimations();
+    }
+  }, 240);
+});
+
+// Peel slider & playback
+function setPeelCount(n) {
+  const clamped = Math.max(1, Math.min(state.layers.length, n));
+  state.peelCount = clamped;
+  peelSlider.value = String(clamped);
+  peelVal.textContent = `${clamped} / ${state.layers.length}`;
+  const layer = state.layers[clamped - 1];
+  if (layer) state.selectedId = layer.id;
+  syncUI();
+}
+
+peelSlider.addEventListener("input", () => {
+  stopAnimations();
+  setPeelCount(Number(peelSlider.value));
+});
+document.getElementById("btn-peel-prev").addEventListener("click", () => {
+  stopAnimations();
+  setPeelCount(state.peelCount - 1);
+});
+document.getElementById("btn-peel-next").addEventListener("click", () => {
+  stopAnimations();
+  setPeelCount(state.peelCount + 1);
+});
+document.getElementById("btn-peel-play").addEventListener("click", (e) => {
+  if (state.peelTimer) {
+    stopAnimations();
+    return;
+  }
+  e.currentTarget.textContent = "⏸ 暂停";
+  if (state.peelCount >= state.layers.length) setPeelCount(1);
+  state.peelTimer = setInterval(() => {
+    if (state.peelCount < state.layers.length) {
+      setPeelCount(state.peelCount + 1);
+    } else {
+      stopAnimations();
+    }
+  }, 420);
+});
+
+// Grid group filters
+document.querySelectorAll("[data-group-filter]").forEach((b) => {
+  b.addEventListener("click", () => {
+    state.gridFilter = b.dataset.groupFilter;
+    document.querySelectorAll("[data-group-filter]").forEach((x) => {
+      x.setAttribute("aria-pressed", String(x === b));
+    });
+    renderGrid();
+    syncUI();
+  });
+});
+
+window.addEventListener("resize", fitPivotSize);
+init();
+</script>
+</body>
+</html>

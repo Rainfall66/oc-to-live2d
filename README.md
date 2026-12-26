@@ -6,6 +6,7 @@
 
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](./LICENSE)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-6366f1?logo=githubpages&logoColor=white)](https://rainfall66.github.io/oc-to-live2d/)
+[![PSD Layer Explorer](https://img.shields.io/badge/19--Layer%20PSD-3D%20Exploded%20View-ec4899?logo=adobephotoshop&logoColor=white)](https://rainfall66.github.io/oc-to-live2d/layers.html)
 
 A model-agnostic, cross-agent **Agent Skill** that turns a single character illustration (OC) or layered PSD into a **Live2D Cubism 5 model (`.moc3`)**, **VTube Studio package**, **interactive 2.5D live wallpaper**, or **AITuber avatar** — runnable 100% locally with zero Live2D Cubism Editor requirement.
 
@@ -22,6 +23,17 @@ Built end-to-end from **a single flat 1920×1080 RGB image** with zero manual Li
 - **Traveling S-Wave Hair & Skirt Breeze**: Root-pinned multi-strand sea breeze across high-density hair/skirt meshes — swipe your pointer across the screen to brush her hair with wind.
 - **2.5D Depth Parallax & Dual Particle FX**: Switch between Twilight Stardust and Sakura Petals, test expressions/motions, toggle head-turn range & breeze strength, or press `H` to hide the HUD.
 - **Wallpaper Engine Ready**: The entire `docs/` bundle includes a valid `project.json` (`"type": "web"`).
+
+### Interactive 19-Layer Character PSD Showcase (3D Exploded View)
+
+👉 **[Open Interactive 19-Layer PSD Explorer](https://rainfall66.github.io/oc-to-live2d/layers.html)**
+
+[![Interactive 19-Layer Character PSD 3D Exploded Explorer](./docs/assets/layers_exploded.jpg)](https://rainfall66.github.io/oc-to-live2d/layers.html)
+
+Inspect the exact **19 transparent RGBA character parts** produced from a single flat illustration (`753×1023`, `98.0% IoU`, only `233 KB` WebP total):
+- **3D Exploded Stack**: Drag to orbit in 3D, scrub the explosion depth (`0%` composite ↔ `100%` exploded), or play the **1→19 Auto-Assemble** animation.
+- **Photoshop-Style Layer Panel**: Toggle eye visibility, **Solo (`S`)** any part, hover to X-ray isolate, or click one-tap presets (**Lift Bangs**, **Inspect Back Hair Inpaint**, **Face & Eyes Only**) to verify AI occluded-region inpainting.
+- **3 View Modes**: Switch seamlessly between **3D Exploded View**, **Layer-by-Layer Peel Slider**, and **Categorized Parts Contact Sheet**.
 
 ### End-to-End Pipeline Breakdown (Real Output)
 

@@ -6,6 +6,7 @@
 
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](./LICENSE)
 [![在线交互演示](https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E6%BC%94%E7%A4%BA-GitHub%20Pages-6366f1?logo=githubpages&logoColor=white)](https://rainfall66.github.io/oc-to-live2d/)
+[![19层PSD分层拆解](https://img.shields.io/badge/19%E5%B1%82PSD-3D%E7%88%86%E7%82%B8%E6%8B%86%E8%A7%A3-ec4899?logo=adobephotoshop&logoColor=white)](https://rainfall66.github.io/oc-to-live2d/layers.html)
 
 一套**不挑模型、100% 本地优先**的开放标准 Agent Skill：把一张平面角色立绘（OC）或分层 PSD，全自动转化为标准 **Live2D Cubism 5 模型（`.moc3`）**、**VTube Studio 直装包**、**2.5D 交互式动态壁纸**或 **AITuber 虚拟主播形象**——**全程无需购买或打开 Live2D Cubism Editor**。
 
@@ -24,6 +25,17 @@
 - **多束 S 形行波海风飘发**：发根锁死、发尾随阵风与裙摆呈 S 形波浪飘扬，**快速划过鼠标可以拂起长发**；
 - **2.5D 景深视差 & 双粒子特效**：右下角可实时切换「黄昏星尘 / 樱花飘落」、调节海风强弱/转头幅度/表情与动作，按 **`H`** 键一键隐藏控制栏；
 - **直接导入 Wallpaper Engine**：`docs/` 目录下已内置标准 `project.json`（网页壁纸格式），拖进 Wallpaper Engine 或 Lively Wallpaper 即可设为桌面动态壁纸。
+
+### 独立人物 19 层 PSD 交互式拆解视图（3D 爆炸图 / 零件表）
+
+👉 **[点击直接体验：19 层人物 PSD 交互式分层拆解视图](https://rainfall66.github.io/oc-to-live2d/layers.html)**
+
+[![独立人物 19 层 PSD 交互式 3D 爆炸视图实拍](./docs/assets/layers_exploded.jpg)](https://rainfall66.github.io/oc-to-live2d/layers.html)
+
+把单图拆出的 **19 个原生高清真透明 RGBA 人物图层**（`753×1023`、`IoU 98.0%`、全套透明 WebP 仅 `233 KB`）独立做成可交互的网页版 PSD 检视器：
+- **3D 爆炸视图**：左键 3D 自由旋转、滚轮缩放、实时拖动「爆炸间距（0% 完美合拢 ↔ 100% 3D 展开）」，支持一键 **▶ 逐层装配动画**；
+- **Photoshop 风格图层堆栈**：从顶层 `#19 前发刘海` 到底层 `#01 后发` 完整列表，支持单层显隐（👁）、独奏（`S`）、悬停高亮透视，以及**一键检视 AI 透视补绘预设**（「掀开刘海看额头」「透视后发补全」「仅看五官拆件」）；
+- **三大展示模式自由切换**：**3D 爆炸视图** / **逐层装配切片滑块（1→19 层）** / **分类平铺零件表**，并与 Live2D 动态壁纸演示页一键互跳。
 
 ### 单图到成品 4 步实测拆解对比
 
